@@ -1,0 +1,6 @@
+{
+  "fixture_id": "quiz_request",
+  "purpose": "quiz_request",
+  "text": "Make 5 questions on Pythagoras, 2 easy and 3 hard, in Tamil and English.",
+  "detected_language": "en"
+}

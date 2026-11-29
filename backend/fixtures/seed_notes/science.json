@@ -1,0 +1,206 @@
+{
+ "subject": "science",
+ "provider": "gemini",
+ "content": {
+  "title": {
+   "en": "Light: Reflection",
+   "ta": "ஒளி: எதிரொளிப்பு",
+   "hi": "प्रकाश: परावर्तन"
+  },
+  "sections": [
+   {
+    "heading": {
+     "hi": "प्रकाश का परावर्तन",
+     "ta": "ஒளி எதிரொளிப்பு",
+     "en": "Reflection of Light"
+    },
+    "points": [
+     {
+      "id": "p1",
+      "text": {
+       "en": "When light falls on a smooth, shiny surface like a mirror and bounces back, it is called reflection.",
+       "ta": "மிளிரும் சமதளப் பரப்பின் மீது ஒளி பட்டுத் திரும்பி வருவது எதிரொளிப்பு எனப்படும்.",
+       "hi": "जब प्रकाश किसी चिकनी, चमकदार सतह जैसे दर्पण पर पड़ता है और वापस लौटता है, तो इसे परावर्तन कहते हैं।"
+      },
+      "source_segments": [
+       "S01"
+      ],
+      "concept_keys": [
+       "laws_of_reflection"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     },
+     {
+      "id": "p2",
+      "text": {
+       "ta": "முதல் விதி: படுகோணம் எதிரொளிப்புக் கோாட்டிற்குச் சமம் ஆகும்.",
+       "hi": "परावर्तन के पहले नियम के अनुसार आपतन कोण परावर्तन कोण के बराबर होता है।",
+       "en": "The first law of reflection states that the angle of incidence is equal to the angle of reflection."
+      },
+      "source_segments": [
+       "S02"
+      ],
+      "concept_keys": [
+       "laws_of_reflection"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     },
+     {
+      "id": "p3",
+      "text": {
+       "en": "The second law states that the incident ray, reflected ray, and normal all lie in the same plane.",
+       "hi": "दूसरे नियम के अनुसार आपतित किरण, परावर्तित किरण और अभिलंब तीनों एक ही तल में होते हैं।",
+       "ta": "இரண்டாம் விதி: படுகதிர், எதிரொளிப்புக் கதிர் மற்றும் குத்துக்கோடு மூன்றும் ஒரே தளத்தில் அமையும்."
+      },
+      "source_segments": [
+       "S02"
+      ],
+      "concept_keys": [
+       "laws_of_reflection"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     }
+    ]
+   },
+   {
+    "heading": {
+     "hi": "समतल दर्पण में प्रतिबिंब",
+     "ta": "சமதள ஆடியில் பிம்பம்",
+     "en": "Image in a Plane Mirror"
+    },
+    "points": [
+     {
+      "id": "p4",
+      "text": {
+       "hi": "समतल दर्पण समान आकार का आभासी और सीधा प्रतिबिंब बनाता है।",
+       "ta": "சமதள ஆடியில் தோன்றும் பிம்பம் மெய்நிகர், நேரான மற்றும் சம அளவுடையது ஆகும்.",
+       "en": "A plane mirror forms a virtual, erect image of the same size."
+      },
+      "source_segments": [
+       "S03"
+      ],
+      "concept_keys": [
+       "plane_mirror_image"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     },
+     {
+      "id": "p5",
+      "text": {
+       "en": "Lateral inversion occurs in a plane mirror, where left appears as right and right as left.",
+       "hi": "समतल दर्पण में पार्श्व व्युत्क्रम होता है, जहाँ दायां बायां और बायां दायां दिखाई देता है।",
+       "ta": "சமதள ஆடியில் பக்க இடமாற்றம் ஏற்படும், அதாவது வலது இடதாகவும் இடது வலதாகவும் தோன்றும்."
+      },
+      "source_segments": [
+       "S03"
+      ],
+      "concept_keys": [
+       "plane_mirror_image"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     },
+     {
+      "id": "p6",
+      "text": {
+       "en": "Ambulance is written in reverse so that it can be read correctly in the rear-view mirror.",
+       "ta": "பின்னோக்கு ஆடியில் சரியாகத் தெரிய வேண்டும் என்பதற்காக ஆம்புலன்ஸில் AMBULANCE என்று தலைகீழாக எழுதப்பட்டிருக்கும்.",
+       "hi": "एम्बुलेंस उल्टा लिखा जाता है ताकि पीछे के देखने वाले दर्पण में यह सही पढ़ा जा सके।"
+      },
+      "source_segments": [
+       "S03"
+      ],
+      "concept_keys": [
+       "plane_mirror_image"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     }
+    ]
+   }
+  ],
+  "formulas": [
+   {
+    "latex": "\\angle i = \\angle r",
+    "spoken": {
+     "hi": "पतन कोण परावर्तन कोण के बराबर होता है",
+     "ta": "படுகோணம் எதிரொளிப்புக் கோணத்திற்குச் சமம்",
+     "en": "angle of incidence equals angle of reflection"
+    },
+    "source_segments": [
+     "S02"
+    ]
+   },
+   {
+    "latex": "\\text{Angle of Incidence} = \\text{Angle of Reflection}",
+    "spoken": {
+     "hi": "आपतन कोण और परावर्तन कोण बराबर होते हैं",
+     "ta": "படுகோணம் எதிரொளிப்புக் கோணத்திற்குச் சமம்",
+     "en": "Angle of incidence equals angle of reflection"
+    },
+    "source_segments": [
+     "S02"
+    ]
+   }
+  ],
+  "key_terms": [
+   {
+    "term": {
+     "hi": "परावर्तन",
+     "ta": "எதிரொளிப்பு",
+     "en": "Reflection"
+    },
+    "definition": {
+     "en": "Bouncing back of light when it falls on a shiny surface",
+     "hi": "चमकदार सतह पर प्रकाश पड़ने पर उसका वापस लौटना",
+     "ta": "ஒளி பளபளப்பான மேற்பரப்பில் பட்டுத் திரும்பி வருவது"
+    }
+   },
+   {
+    "term": {
+     "hi": "पार्श्व व्युत्क्रम",
+     "ta": "பக்க இடமாற்றம்",
+     "en": "Lateral inversion"
+    },
+    "definition": {
+     "ta": "வலது இடமாகவும் இடது வலதாகவும் தோன்றும் தோற்றம்",
+     "hi": "दर्पण में बनने वाला ऐसा प्रतिबिंब जिसमें दायां बायां और बायां दायां दिखाई देता है",
+     "en": "A type of image formed in a mirror where right appears left and left appears right"
+    }
+   }
+  ],
+  "homework": {
+   "present": true,
+   "text": {
+    "ta": "நாளைக்கு சமதள ஆடியில் எதிரொளிப்புக்கான கதிர் வரைபடம் வரைந்து கோணங்களைக் குறிக்கவும்.",
+    "hi": "कल के लिए समतल दर्पण में परावर्तन का किरण आरेख बनाएं और कोणों को अंकित करें।",
+    "en": "Draw a ray diagram for reflection in a plane mirror and label the angles, for tomorrow."
+   }
+  },
+  "voice_summary_script": {
+   "ta": "வணக்கம்! இன்றைய வகுப்பில் நாம் ஒளியின் எதிரொளிப்பு பற்றிக் கற்றோம். பளபளப்பான மேற்பரப்பில் ஒளி பட்டுத் திரும்பி வருவது எதிரொளிப்பு எனப்படும். எதிரொளிப்பின் இரண்டு விதிகளைப் பார்த்தோம்: படுகோணம் எதிரொளிப்புக் கோணத்திற்குச் சமம், மற்றும் படுகதிர், எதிரொளிப்புக் கதிர், குத்துக்கோடு மூன்றும் ஒரே தளத்தில் இருக்கும். மேலும் சமதள ஆடியில் தோன்றும் பிம்பம் மெய்நிகர், நேரான மற்றும் சம அளவுடையது என்றும், அதில் பக்க இடமாற்றம் ஏற்படும் என்றும் கற்றோம். இதனால் தான் ஆம்புலன்ஸ் வாகனத்தில் எழுத்துக்கள் தலைகீழாக எழுதப்படுகின்றன. சமதள ஆடியில் எதிரொளிப்புக்கான கதிர் வரைபடம் வரைந்து கோணங்களைக் குறிப்பது வீட்டுப்பாடமாகத் தரப்பட்டுள்ளது.",
+   "hi": "नमस्कार! आज की कक्षा में हमने प्रकाश के परावर्तन के बारे में पढ़ा। जब प्रकाश किसी चमकदार सतह पर पड़ता है और वापस लौटता है, तो इसे परावर्तन कहते हैं। हमने परावर्तन के दो नियम सीखे: आपतन कोण परावर्तन कोण के बराबर होता है, और आपतित किरण, परावर्तित किरण तथा अभिलंब एक ही तल में होते हैं। हमने समतल दर्पण द्वारा बनने वाले प्रतिबिंब के बारे में भी जाना, जो आभासी, सीधा और समान आकार का होता है, और उसमें पार्श्व व्युत्क्रम होता है। यही कारण है कि एम्बुलेंस पर यह शब्द उल्टा लिखा जाता है। कल के लिए होमवर्क में समतल दर्पण में परावर्तन का किरण आरेख बनाने को कहा गया है।",
+   "en": "Hello! In today's class on Light, we learned about reflection. When light falls on a smooth and shiny surface like a mirror and bounces back, it is called reflection. We studied the two laws of reflection: first, the angle of incidence equals the angle of reflection, and second, the incident ray, reflected ray, and normal all lie on the same plane. We also looked at images formed by a plane mirror, which are virtual, erect, and of the same size, with lateral inversion. This is why the word ambulance is written in reverse on vehicles, so it appears correctly in the rear-view mirror. Homework was assigned to draw a ray diagram for reflection in a plane mirror and label the angles for tomorrow."
+  },
+  "parent_line": {
+   "hi": "आज {child} ने प्रकाश के परावर्तन और समतल दर्पण के प्रतिबिंब के बारे में सीखा; क्या आप बता सकते हैं कि एम्बुलेंस पर AMBULANCE उल्टा क्यों लिखा होता है?",
+   "ta": "இன்றைக்கு {child} ஒளி எதிரொளிப்பு மற்றும் சமதள ஆடி பிம்பங்களைப் பற்றி கற்றுக் கொண்டார்; ஆம்புலன்ஸ் வாகனத்தில் AMBULANCE என்று ஏன் தலைகீழாக எழுதப்பட்டிருக்கிறது என்பதை உங்களால் விளக்க முடியுமா?",
+   "en": "Today {child} learnt about light reflection and plane mirror images; can you explain why the word AMBULANCE is written in reverse on vehicles?"
+  },
+  "langs": [
+   "ta",
+   "en",
+   "hi"
+  ]
+ }
+}

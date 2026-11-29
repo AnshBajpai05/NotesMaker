@@ -1,0 +1,6 @@
+{
+  "fixture_id": "teach_amma_kavya",
+  "purpose": "teach_amma",
+  "text": "அம்மா, இன்னைக்கு Pythagoras theorem படிச்சோம். ஒரு triangle-ல ஒரு angle 90 degree இருந்தா அது right-angled triangle. அதுல நீளமான side-க்கு hypotenuse-னு பேரு, அது 90 degree-க்கு எதிர்ல இருக்கும். a squared plus b squared equals c squared. உதாரணம் 3, 4, 5. 9 plus 16 equals 25. இந்த மாதிரி numbers-க்கு triplets-னு பேரு.",
+  "detected_language": "ta"
+}

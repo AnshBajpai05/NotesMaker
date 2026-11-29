@@ -1,0 +1,177 @@
+{
+ "subject": "english",
+ "provider": "gemini",
+ "content": {
+  "title": {
+   "en": "Simple Past Tense",
+   "hi": "साधारण भूतकाल",
+   "ta": "எளிய இறந்த காலம்"
+  },
+  "sections": [
+   {
+    "heading": {
+     "en": "Introduction to Simple Past Tense",
+     "hi": "साधारण भूतकाल का परिचय",
+     "ta": "எளிய இறந்த கால அறிமுகம்"
+    },
+    "points": [
+     {
+      "id": "p1",
+      "text": {
+       "ta": "நேற்று, கடந்த வாரம் அல்லது 2019 இல் போன்ற இறந்த காலத்தில் முடிந்த செயல்களுக்கு எளிய இறந்த காலம் பயன்படுத்தப்படுகிறது.",
+       "en": "The simple past tense is used for actions that are finished in the past, such as yesterday, last week, or in 2019.",
+       "hi": "साधारण भूतकाल का उपयोग उन कार्यों के लिए किया जाता है जो भूतकाल में समाप्त हो चुके हैं, जैसे कल, पिछले सप्ताह या 2019 में।"
+      },
+      "source_segments": [
+       "S01"
+      ],
+      "concept_keys": [
+       "past_tense_regular"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     }
+    ]
+   },
+   {
+    "heading": {
+     "en": "Regular and Irregular Verbs",
+     "hi": "नियमित और अनियमित क्रियाएँ",
+     "ta": "ஒழுங்கு மற்றும் ஒழுங்கற்ற வினைகள்"
+    },
+    "points": [
+     {
+      "id": "p2",
+      "text": {
+       "en": "Regular verbs take -ed in the past tense, for example: walk becomes walked, play becomes played, and clean becomes cleaned.",
+       "hi": "नियमित क्रियाओं में भूतकाल में -ed जुड़ता है, उदाहरण के लिए: walk का walked, play का played, और clean का cleaned हो जाता है।",
+       "ta": "ஒழுங்கு வினைகள் இறந்த காலத்தில் -ed ஐப் பெறும், உதாரணமாக: walk என்பது walked என்றும், play என்பது played என்றும், clean என்பது cleaned என்றும் மாறும்."
+      },
+      "source_segments": [
+       "S02"
+      ],
+      "concept_keys": [
+       "past_tense_regular"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     },
+     {
+      "id": "p3",
+      "text": {
+       "ta": "ஒழுங்கற்ற வினைகள் தங்கள் வடிவத்தை முழுமையாக மாற்றும், உதாரணமாக: go என்பது went என்றும், eat என்பது ate என்றும், write என்பது wrote என்றும், see என்பது saw என்றும் மாறும்.",
+       "en": "Irregular verbs change their form completely, for example: go becomes went, eat becomes ate, write becomes wrote, and see becomes saw.",
+       "hi": "अनियमित क्रियाएँ अपना रूप पूरी तरह बदल लेती हैं, उदाहरण के लिए: go का went, eat का ate, write का wrote, और see का saw हो जाता है।"
+      },
+      "source_segments": [
+       "S02"
+      ],
+      "concept_keys": [
+       "past_tense_irregular"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     }
+    ]
+   },
+   {
+    "heading": {
+     "hi": "नकारात्मक और प्रश्नवाचक वाक्य",
+     "en": "Negatives and Questions",
+     "ta": "எதிர்மறை மற்றும் வினா வாக்கியங்கள்"
+    },
+    "points": [
+     {
+      "id": "p4",
+      "text": {
+       "hi": "नकारात्मक वाक्यों के लिए, हम क्रिया के मूल रूप के साथ did not का उपयोग करते हैं, जैसे: I did not go to school on Sunday.",
+       "en": "For negative sentences, we use did not with the base form of the verb, such as: I did not go to school on Sunday.",
+       "ta": "எதிர்மறை வாக்கியங்களுக்கு, நாம் வினையின் அடிப்படை வடிவத்துடன் did not ஐப் பயன்படுத்துகிறோம், உதாரணமாக: I did not go to school on Sunday."
+      },
+      "source_segments": [
+       "S03"
+      ],
+      "concept_keys": [
+       "past_tense_regular",
+       "past_tense_irregular"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     },
+     {
+      "id": "p5",
+      "text": {
+       "ta": "வினாக்களுக்கு, நாம் did இல் தொடங்குகிறோம் மற்றும் வினைச்சொல் அதன் அடிப்படை வடிவத்திற்குத் திரும்புகிறது, உதாரணமாக: Did you finish your homework?",
+       "hi": "प्रश्नों के लिए, हम did से शुरुआत करते हैं और क्रिया अपने मूल रूप में वापस आ जाती है, जैसे: Did you finish your homework?",
+       "en": "For questions, we start with did and the verb goes back to its base form, such as: Did you finish your homework?"
+      },
+      "source_segments": [
+       "S03"
+      ],
+      "concept_keys": [
+       "past_tense_regular",
+       "past_tense_irregular"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     }
+    ]
+   }
+  ],
+  "formulas": [],
+  "key_terms": [
+   {
+    "term": {
+     "hi": "नियमित क्रियाएँ",
+     "en": "Regular verbs",
+     "ta": "ஒழுங்கு வினைகள்"
+    },
+    "definition": {
+     "ta": "இறந்த காலத்தில் -ed சேர்த்து உருவாக்கப்படும் வினைகள்.",
+     "en": "Verbs that form their past tense by adding -ed.",
+     "hi": "वे क्रियाएँ जो अंत में -ed जोड़कर भूतकाल बनाती हैं।"
+    }
+   },
+   {
+    "term": {
+     "ta": "ஒழுங்கற்ற வினைகள்",
+     "hi": "अनियमित क्रियाएँ",
+     "en": "Irregular verbs"
+    },
+    "definition": {
+     "hi": "वे क्रियाएँ जो बिना -ed के भूतकाल में अपना रूप पूरी तरह बदल लेती हैं।",
+     "en": "Verbs that change their form completely in the past tense without -ed.",
+     "ta": "இறந்த காலத்தில் -ed இல்லாமல் தங்கள் வடிவத்தை முழுமையாக மாற்றும் வினைகள்."
+    }
+   }
+  ],
+  "homework": {
+   "present": true,
+   "text": {
+    "en": "Write five sentences about your weekend in the simple past tense. Use at least two irregular verbs.",
+    "hi": "अपने सप्ताहांत के बारे में साधारण भूतकाल में पाँच वाक्य लिखिए। कम से कम दो अनियमित क्रियाओं का प्रयोग करें।",
+    "ta": "உங்கள் வார இறுதி நாட்களைப் பற்றி எளிய இறந்த காலத்தில் ஐந்து வாக்கியங்களை எழுதுங்கள். குறைந்தது இரண்டு ஒழுங்கற்ற வினைகளைப் பயன்படுத்துங்கள்."
+   }
+  },
+  "voice_summary_script": {
+   "en": "Hello! Today in class, we learned about the simple past tense. We use the simple past for actions that finished in the past, like yesterday or last week. We saw that regular verbs add -ed, like walk to walked and play to played. Irregular verbs change their form completely, like go to went, eat to ate, write to wrote, and see to saw. We also learned how to make negative sentences and questions using did not and did, where the verb goes back to its base form. For homework, you need to write five sentences about your weekend in the simple past tense, using at least two irregular verbs.",
+   "hi": "नमस्ते! आज कक्षा में हमने साधारण भूतकाल के बारे में सीखा। हम भूतकाल में समाप्त हो चुके कार्यों के लिए साधारण भूतकाल का उपयोग करते हैं, जैसे कल या पिछले सप्ताह। हमने देखा कि नियमित क्रियाओं में -ed जुड़ता है, जैसे walk का walked और play का played। अनियमित क्रियाएँ अपना रूप पूरी तरह बदल लेती हैं, जैसे go का went, eat का ate, write का wrote और see का saw। हमने यह भी सीखा कि did not और did का उपयोग करके नकारात्मक और प्रश्नवाचक वाक्य कैसे बनाए जाते हैं, जहाँ क्रिया अपने मूल रूप में वापस आ जाती है। गृहकार्य के लिए, आपको साधारण भूतकाल में अपने सप्ताहांत के बारे में पाँच वाक्य लिखने हैं, जिसमें कम से कम दो अनियमित क्रियाओं का उपयोग करना है।",
+   "ta": "வணக்கம்! இன்று வகுப்பில் எளிய இறந்த காலத்தைப் பற்றிப் கற்றோம். நேற்று அல்லது கடந்த வாரம் போன்ற இறந்த காலத்தில் முடிந்த செயல்களுக்கு எளிய இறந்த காலத்தைப் பயன்படுத்துகிறோம். ஒழுங்கு வினைகள் -ed ஐச் சேர்க்கும் என்பதைப் பார்த்தோம், உதாரணமாக walk என்பது walked என்றும் play என்பது played என்றும் மாறும். ஒழுங்கற்ற வினைகள் தங்கள் வடிவத்தை முழுமையாக மாற்றும், உதாரணமாக go என்பது went என்றும், eat என்பது ate என்றும், write என்பது wrote என்றும், see என்பது saw என்றும் மாறும். did மற்றும் did not ஐப் பயன்படுத்தி எதிர்மறை மற்றும் வினா வாக்கியங்களை உருவாக்குவது எப்படி என்பதையும் கற்றோம், இதில் வினைச்சொல் அதன் அடிப்படை வடிவத்திற்குத் திரும்புகிறது. வீட்டுப்பாடமாக, உங்கள் வார இறுதி நாட்களைப் பற்றி எளிய இறந்த காலத்தில் ஐந்து வாக்கியங்களை எழுத வேண்டும், அதில் குறைந்தது இரண்டு ஒழுங்கற்ற வினைகளைப் பயன்படுத்த வேண்டும்."
+  },
+  "parent_line": {
+   "ta": "இன்று {child} முடிந்துபோன செயல்களுக்கு எளிய இறந்த காலத்தைப் பயன்படுத்துவது எப்படி என்பதைக் கற்றுக் கொண்டார். go என்பதன் இறந்த காலம் என்ன என்று என்னிடம் கூற முடியுமா?",
+   "hi": "आज {child} ने पूर्ण हो चुके कार्यों के लिए साधारण भूतकाल का उपयोग करना सीखा। क्या आप मुझे बता सकते हैं कि 'go' का भूतकाल क्या है?",
+   "en": "Today {child} learnt how to use the simple past tense for completed actions. Can you tell me what the past tense of go is?"
+  },
+  "langs": [
+   "ta",
+   "en",
+   "hi"
+  ]
+ }
+}

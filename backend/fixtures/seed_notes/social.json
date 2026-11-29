@@ -1,0 +1,199 @@
+{
+ "subject": "social",
+ "provider": "gemini",
+ "content": {
+  "title": {
+   "ta": "வளங்களும் அவற்றின் வகைகளும்",
+   "en": "Resources and their types",
+   "hi": "संसाधन और उनके प्रकार"
+  },
+  "sections": [
+   {
+    "heading": {
+     "hi": "संसाधनों का अर्थ",
+     "en": "Meaning of Resources",
+     "ta": "வளங்களின் பொருள்"
+    },
+    "points": [
+     {
+      "id": "p1",
+      "text": {
+       "en": "Anything that satisfies human needs is called a resource, known as 'valam' in Tamil.",
+       "ta": "மனித தேவைகளைப் பூர்த்தி செய்யும் எதிலும் வளம் (resource) என அழைக்கப்படுகிறது.",
+       "hi": "मानव आवश्यकताओं को पूरा करने वाली कोई भी वस्तु संसाधन कहलाती है, जिसे तमिल में 'वलम' कहते हैं।"
+      },
+      "source_segments": [
+       "S01"
+      ],
+      "concept_keys": [
+       "renewable"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     }
+    ]
+   },
+   {
+    "heading": {
+     "ta": "வளங்களின் வகைகள்",
+     "en": "Types of Resources",
+     "hi": "संसाधनों के प्रकार"
+    },
+    "points": [
+     {
+      "id": "p2",
+      "text": {
+       "hi": "सौर ऊर्जा, हवा, पानी और वनों जैसे नवीकरणीय संसाधन प्राकृतिक रूप से पुनः प्राप्त हो जाते हैं।",
+       "en": "Renewable resources like solar energy, wind, water, and forests are naturally replenished.",
+       "ta": "சூரிய சக்தி, காற்று, நீர் மற்றும் காடுகள் போன்ற புதுப்பிக்கத்தக்க வளங்கள் இயற்கையாகவே மீண்டும் கிடைக்கின்றன."
+      },
+      "source_segments": [
+       "S02"
+      ],
+      "concept_keys": [
+       "renewable"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     },
+     {
+      "id": "p3",
+      "text": {
+       "hi": "कोयला, पेट्रोलियम और प्राकृतिक गैस जैसे अनवीकरणीय संसाधन सीमित हैं और एक बार उपयोग करने के बाद उन्हें बनने में लाखों वर्ष लगते हैं।",
+       "en": "Non-renewable resources like coal, petroleum, and natural gas are limited and take millions of years to form once used.",
+       "ta": "நிலக்கரி, பெட்ரோலியம் மற்றும் இயற்கை எரிவாயு போன்ற புதுப்பிக்க இயலாத வளங்கள் குறிப்பிட்ட அளவில் மட்டுமே உள்ளன, இவற்றை ஒருமுறை பயன்படுத்தினால் மீண்டும் உருவாக லட்சக்கணக்கான ஆண்டுகள் ஆகும்."
+      },
+      "source_segments": [
+       "S02"
+      ],
+      "concept_keys": [
+       "non_renewable"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     }
+    ]
+   },
+   {
+    "heading": {
+     "en": "Wind Energy and Sustainable Development",
+     "ta": "காற்று ஆற்றல் மற்றும் நிலையான வளர்ச்சி",
+     "hi": "पवन ऊर्जा और सतत विकास"
+    },
+    "points": [
+     {
+      "id": "p4",
+      "text": {
+       "en": "Tamil Nadu has abundant wind energy, and the Muppandal wind farm near Kanyakumari is one of the largest in Asia.",
+       "ta": "தமிழ்நாட்டில் காற்று ஆற்றல் அதிகமாக உள்ளது; கன்னியாகுமரி அருகில் உள்ள முப்பந்தல் காற்று ஆலை ஆசியாவிலேயே மிகப்பெரிய காற்று ஆலைகளில் ஒன்றாகும்.",
+       "hi": "तमिलनाडु में प्रचुर मात्रा में पवन ऊर्जा है, और कन्याकुमारी के पास मुप्पंडल पवन फार्म एशिया के सबसे बड़े पवन फार्मों में से एक है।"
+      },
+      "source_segments": [
+       "S03"
+      ],
+      "concept_keys": [
+       "renewable"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     },
+     {
+      "id": "p5",
+      "text": {
+       "hi": "संसाधनों का बिना बर्बादी के सावधानीपूर्वक उपयोग करना सतत विकास कहलाता है।",
+       "ta": "வளங்களை கவனமாகவும் வீணாக்காமலும் பயன்படுத்துவது நிலையான வளர்ச்சி எனப்படும்.",
+       "en": "Using resources carefully without wasting them is known as sustainable development."
+      },
+      "source_segments": [
+       "S03"
+      ],
+      "concept_keys": [
+       "renewable"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     }
+    ]
+   }
+  ],
+  "formulas": [],
+  "key_terms": [
+   {
+    "term": {
+     "hi": "संसाधन",
+     "ta": "வளம்",
+     "en": "Resource"
+    },
+    "definition": {
+     "hi": "कोई भी वस्तु जो मानव आवश्यकताओं को पूरा करती है।",
+     "ta": "மனித தேவைகளை பூர்த்தி செய்யும் எதிலும் வளம் ஆகும்.",
+     "en": "Anything that satisfies human needs."
+    }
+   },
+   {
+    "term": {
+     "hi": "नवीकरणीय संसाधन",
+     "en": "Renewable resource",
+     "ta": "புதுப்பிக்கத்தக்க வளம்"
+    },
+    "definition": {
+     "hi": "वे संसाधन जिन्हें कम समय में प्राकृतिक रूप से फिर से प्राप्त किया जा सकता है।",
+     "en": "Resources that can be renewed or replenished naturally over a short period.",
+     "ta": "இயற்கையாகவே குறுகிய காலத்தில் மீளுருவாக்கம் செய்யக்கூடிய வளங்கள்."
+    }
+   },
+   {
+    "term": {
+     "en": "Non-renewable resource",
+     "ta": "புதுப்பிக்க இயலாத வளம்",
+     "hi": "अनवीकरणीय संसाधन"
+    },
+    "definition": {
+     "hi": "वे संसाधन जो सीमित मात्रा में हैं और जिन्हें बनने में लाखों वर्ष लगते हैं।",
+     "ta": "அளவு குறைவாகவும் உருவாக லட்சக்கணக்கான ஆண்டுகள் ஆகும் வளங்கள்.",
+     "en": "Resources that are limited in quantity and take millions of years to form."
+    }
+   },
+   {
+    "term": {
+     "en": "Sustainable development",
+     "ta": "நிலையான வளர்ச்சி",
+     "hi": "सतत विकास"
+    },
+    "definition": {
+     "en": "Using resources carefully without wasting them for future generations.",
+     "ta": "எதிர்கால சந்ததிக்காக வளங்களை கவனமாகப் பயன்படுத்துதல்.",
+     "hi": "भावी पीढ़ियों के लिए संसाधनों का समझदारी से उपयोग करना।"
+    }
+   }
+  ],
+  "homework": {
+   "present": true,
+   "text": {
+    "en": "List five renewable and five non-renewable resources found in Tamil Nadu.",
+    "ta": "தமிழ்நாட்டில் உள்ள ஐந்து புதுப்பிக்கத்தக்க மற்றும் ஐந்து புதுப்பிக்க இயலாத வளங்களை பட்டியலிடுங்கள்.",
+    "hi": "तमिलनाडु में पाए जाने वाले पाँच नवीकरणीय और पाँच अनवीकरणीय संसाधनों की सूची बनाइए।"
+   }
+  },
+  "voice_summary_script": {
+   "hi": "नमस्ते! आज की कक्षा में हमने संसाधनों और उनके दो मुख्य प्रकारों के बारे में सीखा। सबसे पहले, हमने समझा कि मानव आवश्यकताओं को पूरा करने वाली कोई भी वस्तु संसाधन कहलाती है। फिर हमने नवीकरणीय संसाधनों पर चर्चा की जो प्राकृतिक रूप से फिर से मिल जाते हैं, जैसे सौर ऊर्जा, हवा, पानी और वन। हमने अनवीकरणीय संसाधनों जैसे कोयला, पेट्रोलियम और प्राकृतिक गैस के बारे में भी जाना, जो सीमित मात्रा में हैं और जिन्हें बनने में लाखों वर्ष लगते हैं। इसके अलावा, हमने सीखा कि तमिलनाडु में पवन ऊर्जा प्रचुर मात्रा में है और कन्याकुमारी के पास मुप्पंडल पवन फार्म एशिया के सबसे बड़े पवन फार्मों में से एक है। अंत में, हमने संसाधनों का सावधानीपूर्वक उपयोग करना यानी सतत विकास सीखा, और हमें तमिलनाडु में पाए जाने वाले पाँच नवीकरणीय और पाँच अनवीकरणीय संसाधनों की सूची बनाने का गृहकार्य मिला।",
+   "ta": " வணக்கம்! இன்றைய வகுப்பில் நாம் வளங்கள் மற்றும் அவற்றின் இரண்டு முக்கிய வகைகள் பற்றிப் படித்தோம். மனித தேவைகளைப் பூர்த்தி செய்யும் எதிலும் வளம் எனப்படும் என்பதைப் பார்த்தோம். இயற்கையாகவே மீண்டும் கிடைக்கக்கூடிய சூரிய சக்தி, காற்று, நீர் மற்றும் காடுகள் போன்ற புதுப்பிக்கத்தக்க வளங்களைப் பற்றி விவாதித்தோம். நிலக்கரி, பெட்ரோலியம் மற்றும் இயற்கை எரிவாயு போன்ற குறிப்பிட்ட அளவில் மட்டுமே இருக்கக்கூடிய மற்றும் உருவாக லட்சக்கணக்கான ஆண்டுகள் ஆகும் புதுப்பிக்க இயலாத வளங்களையும் பார்த்தோம். மேலும், தமிழ்நாட்டில் காற்று ஆற்றல் நிறைய உள்ளது என்றும், கன்னியாகுமரிக்கு அருகில் உள்ள முப்பந்தல் காற்று ஆலை ஆசியாவிலேயே மிகப்பெரிய காற்று ஆலைகளில் ஒன்று என்பதையும் தெரிந்து கொண்டோம். இறுதியாக, வளங்களை கவனமாகப் பயன்படுத்துவது நிலையான வளர்ச்சி எனப்படும் என்று கற்றுக்கொண்டோம், மேலும் தமிழ்நாட்டில் உள்ள ஐந்து புதுப்பிக்கத்தக்க மற்றும் ஐந்து புதுப்பிக்க இயலாத வளங்களை பட்டியலிடும் வீட்டுப்பாடத்தைப் பெற்றோம்.",
+   "en": "Hello! In today's class, we learned about resources and their two main types. First, we understood that anything that satisfies human needs is called a resource, or valam in Tamil. Then we discussed renewable resources, which get renewed naturally, such as solar energy, wind, water, and forests. We also looked at non-renewable resources like coal, petroleum, and natural gas, which are limited in quantity and take millions of years to form. Additionally, we learned that Tamil Nadu has abundant wind energy, and the Muppandal wind farm near Kanyakumari is one of the largest in Asia. Finally, we learned that using resources carefully is called sustainable development, and we received homework to list five renewable and five non-renewable resources found in Tamil Nadu."
+  },
+  "parent_line": {
+   "ta": "இன்று {child}, நாம் வளங்கள் மற்றும் அவற்றின் வகைகளான புதுப்பிக்கத்தக்க மற்றும் புதுப்பிக்க இயலாத வளங்கள் பற்றிப் படித்தோம். நாம் விவாதித்த ஒரு புதுப்பிக்கத்தக்க வளத்தின் பெயரை உங்களால் கூற முடியுமா?",
+   "en": "Today {child}, we learned about resources and their types like renewable and non-renewable resources. Can you name one renewable resource we discussed?",
+   "hi": "आज {child}, हमने संसाधनों और उनके प्रकारों जैसे नवीकरणीय और अनवीकरणीय संसाधनों के बारे में सीखा। क्या आप हमारे द्वारा चर्चा किए गए किसी एक नवीकरणीय संसाधन का नाम बता सकते हैं?"
+  },
+  "langs": [
+   "ta",
+   "en",
+   "hi"
+  ]
+ }
+}

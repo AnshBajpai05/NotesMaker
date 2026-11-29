@@ -1,0 +1,62 @@
+@import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource/noto-sans-tamil/400.css";
+@import "@fontsource/noto-sans-tamil/600.css";
+@import "@fontsource/noto-sans-devanagari/400.css";
+@import "@fontsource/noto-sans-devanagari/600.css";
+@import "katex/dist/katex.min.css";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", "Noto Sans Tamil", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #1e2a5a;
+  --color-ink-2: #2d3e8c;
+  --color-ink-soft: #5b6690;
+  --color-paper: #fbf7ef;
+  --color-paper-2: #f4eee1;
+  --color-line: #e7dfcf;
+  --color-marigold: #f2a93b;
+  --color-marigold-soft: #fdf0d9;
+  --color-leaf: #2f8f6b;
+  --color-leaf-soft: #e3f3ec;
+  --color-coral: #e5604d;
+  --color-coral-soft: #fde8e4;
+  --color-sky: #e3e9ff;
+  --animate-pulse-ring: pulse-ring 1.6s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+  --animate-rise: rise 0.35s ease-out both;
+  --animate-pop: pop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+@keyframes rise {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes pop {
+  from { transform: scale(0.92); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+html, body, #root { min-height: 100%; }
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-tap-highlight-color: transparent;
+  font-feature-settings: "ss01";
+}
+
+/* ruled notebook paper for notes */
+.ruled {
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, var(--color-line) 31px, var(--color-line) 32px);
+}
+.ta, [lang="ta"] { line-height: 1.75; }
+/* letter-spacing / uppercase break Indic conjuncts */
+[lang="ta"], [lang="hi"], [lang="ta"] *, [lang="hi"] * { letter-spacing: normal !important; text-transform: none !important; }
+.katex { font-size: 1.15em; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+}

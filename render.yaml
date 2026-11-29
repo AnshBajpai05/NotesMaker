@@ -1,0 +1,25 @@
+# Render blueprint (free web service). Keys are added in the Render dashboard, never committed.
+services:
+  - type: web
+    name: notesmate
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      - key: DEMO_MODE
+        value: "true"
+      - key: STT_PROVIDER_CHAIN_DEFAULT
+        value: auto
+      - key: LLM_PROVIDER
+        value: auto
+      - key: TTS_PROVIDER
+        value: auto
+      - key: WISPR_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: SARVAM_API_KEY
+        sync: false

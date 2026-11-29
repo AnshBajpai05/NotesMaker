@@ -1,0 +1,243 @@
+{
+ "subject": "tamil",
+ "provider": "gemini",
+ "content": {
+  "title": {
+   "hi": "व्याकरण: कारक और विभक्तियाँ",
+   "ta": "இலக்கணம்: வேற்றுமை",
+   "en": "Grammar: Case markers (Vetrumai)"
+  },
+  "sections": [
+   {
+    "heading": {
+     "hi": "विभक्ति का परिचय",
+     "en": "Introduction to Vetrumai",
+     "ta": "வேற்றுமை - அறிமுகம்"
+    },
+    "points": [
+     {
+      "id": "p1",
+      "text": {
+       "en": "Vetrumai is what distinguishes or differentiates the meaning of a noun.",
+       "ta": "பெயர்ச்சொல்லின் பொருளை வேறுபடுத்திக் காட்டுவது வேற்றுமை ஆகும்.",
+       "hi": "विभक्ति वह है जो संज्ञा के अर्थ को स्पष्ट या भिन्न करती है।"
+      },
+      "source_segments": [
+       "S01"
+      ],
+      "concept_keys": [
+       "vetrumai_urubu"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     },
+     {
+      "id": "p2",
+      "text": {
+       "hi": "तमिल में कुल आठ प्रकार की विभक्तियाँ होती हैं।",
+       "en": "There are a total of eight case types (Vetrumai) in Tamil.",
+       "ta": "தமிழில் மொத்தம் எட்டு வேற்றுமைகள் உள்ளன."
+      },
+      "source_segments": [
+       "S01"
+      ],
+      "concept_keys": [
+       "vetrumai_urubu"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     }
+    ]
+   },
+   {
+    "heading": {
+     "en": "Case Suffixes (2 to 4)",
+     "ta": "வேற்றுமை உருபுகள் (2 முதல் 4 வரை)",
+     "hi": "विभक्ति प्रत्यय (दूसरा से चौथा)"
+    },
+    "points": [
+     {
+      "id": "p3",
+      "text": {
+       "hi": "दूसरी विभक्ति का प्रत्यय 'ஐ' (ऐ) है, उदाहरण के लिए: கண்ணனை அழைத்தேன்।",
+       "ta": "இரண்டாம் வேற்றுமை உருபு 'ஐ' ஆகும். எடுத்துக்காட்டு: கண்ணனை அழைத்தேன்.",
+       "en": "The second case suffix is 'ai', for example: Kannanai azhaithaen (I called Kannan)."
+      },
+      "source_segments": [
+       "S02"
+      ],
+      "concept_keys": [
+       "vetrumai_urubu"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     },
+     {
+      "id": "p4",
+      "text": {
+       "ta": "மூன்றாம் வேற்றுமை உருபு 'ஆல்' ஆகும். எடுத்துக்காட்டு: கத்தியால் வெட்டினான்.",
+       "en": "The third case suffix is 'aal', for example: kaththiyaal vettinaan (He cut with a knife).",
+       "hi": "तीसरी विभक्ति का प्रत्यय 'ஆல்' है, उदाहरण के लिए: கத்தியால் வெட்டினான்।"
+      },
+      "source_segments": [
+       "S02"
+      ],
+      "concept_keys": [
+       "vetrumai_urubu"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     },
+     {
+      "id": "p5",
+      "text": {
+       "ta": "நான்காம் வேற்றுமை உருபு 'கு' ஆகும். எடுத்துக்காட்டு: அவனுக்குக் கொடுத்தான்.",
+       "en": "The fourth case suffix is 'ku', for example: avanukkukkoduthaan (He gave to him).",
+       "hi": "चौथी विभक्ति का प्रत्यय 'கு' है, उदाहरण के लिए: அவனுக்குக் கொடுத்தான்।"
+      },
+      "source_segments": [
+       "S02"
+      ],
+      "concept_keys": [
+       "vetrumai_urubu"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     }
+    ]
+   },
+   {
+    "heading": {
+     "ta": "வேற்றுமை உருபுகள் (5 முதல் 8 வரை)",
+     "en": "Case Suffixes (5 to 8)",
+     "hi": "विभक्ति प्रत्यय (पाँचवाँ से आठवाँ)"
+    },
+    "points": [
+     {
+      "id": "p6",
+      "text": {
+       "en": "The fifth case suffix is 'in', for example: malaiyin veezh aruvi (waterfall falling from the mountain).",
+       "ta": "ஐந்தாம் வேற்றுமை உருபு 'இன்' ஆகும். எடுத்துக்காட்டு: மலையின் வீழ் அருவி.",
+       "hi": "पाँचवीं विभक्ति का प्रत्यय 'इन' है, उदाहरण के लिए: மலையின் வீழ் அருவி।"
+      },
+      "source_segments": [
+       "S03"
+      ],
+      "concept_keys": [
+       "vetrumai_urubu"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     },
+     {
+      "id": "p7",
+      "text": {
+       "hi": "छठी विभक्ति का प्रत्यय 'अदु' है, उदाहरण के लिए: எனது புத்தகம்।",
+       "en": "The sixth case suffix is 'adhu', for example: enadhu puththagam (my book).",
+       "ta": "ஆறாம் வேற்றுமை உருபு 'அது' ஆகும். எடுத்துக்காட்டு: எனது புத்தகம்."
+      },
+      "source_segments": [
+       "S03"
+      ],
+      "concept_keys": [
+       "vetrumai_urubu"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     },
+     {
+      "id": "p8",
+      "text": {
+       "hi": "सातवीं विभक्ति का प्रत्यय 'कण' है, उदाहरण के लिए: வீட்டின்கண் இருந்தான்।",
+       "en": "The seventh case suffix is 'kan', for example: veettin-kan irunthaan (He was in the house).",
+       "ta": "ஏழாம் வேற்றுமை உருபு 'கண்' ஆகும். எடுத்துக்காட்டு: வீட்டின்கண் இருந்தான்."
+      },
+      "source_segments": [
+       "S03"
+      ],
+      "concept_keys": [
+       "vetrumai_urubu"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     },
+     {
+      "id": "p9",
+      "text": {
+       "hi": "आठवीं विभक्ति संबोधन विभक्ति है, उदाहरण के लिए: கண்ணா, வா।",
+       "en": "The eighth case is the vocative case (Vili Vetrumai), for example: Kannaa, vaa (Kannan, come).",
+       "ta": "எட்டாம் வேற்றுமை விளி வேற்றுமை ஆகும். எடுத்துக்காட்டு: கண்ணா, வா."
+      },
+      "source_segments": [
+       "S03"
+      ],
+      "concept_keys": [
+       "vetrumai_urubu"
+      ],
+      "source_start_ms": null,
+      "source_end_ms": null,
+      "source_seq": null
+     }
+    ]
+   }
+  ],
+  "formulas": [],
+  "key_terms": [
+   {
+    "term": {
+     "hi": "विभक्ति",
+     "ta": "வேற்றுமை உருபு",
+     "en": "Case suffix (Vetrumai)"
+    },
+    "definition": {
+     "hi": "वह प्रत्यय जो संज्ञा के अर्थ को स्पष्ट करता है।",
+     "ta": "பெயர்ச்சொல்லின் பொருளை வேறுபடுத்திக் காட்டும் உறுப்பு.",
+     "en": "A suffix that changes or clarifies the meaning of a noun."
+    }
+   },
+   {
+    "term": {
+     "en": "Vocative case (Vili Vetrumai)",
+     "ta": "விளி வேற்றுமை",
+     "hi": "संबोधन विभक्ति"
+    },
+    "definition": {
+     "ta": "ஒருவரை அழைக்கும் வேற்றுமை.",
+     "en": "The vocative case used to call or address someone.",
+     "hi": "संबोधन विभक्ति जिसका उपयोग पुकारने के लिए किया जाता है।"
+    }
+   }
+  ],
+  "homework": {
+   "present": true,
+   "text": {
+    "hi": "गृहकार्य: सभी आठ विभक्तियों के लिए दस उदाहरण लिखकर लाइए।",
+    "en": "Homework: Write ten examples for all eight case suffixes and bring them tomorrow.",
+    "ta": "வீட்டுப்பாடம்: எட்டு வேற்றுமை உருபுகளுக்கும் பத்து எடுத்துக்காட்டுகள் எழுதி வாருங்கள்."
+   }
+  },
+  "voice_summary_script": {
+   "hi": "आज तमिल व्याकरण में हमने विभक्तियों के बारे में सीखा, जिन्हें तमिल में 'वेत्तुमाइ' कहा जाता है। वेत्तुमाइ संज्ञा के अर्थ को स्पष्ट करती है, और तमिल में कुल आठ प्रकार की विभक्तियाँ होती हैं। हमने इसके सभी भेदों को उदाहरणों के साथ समझा: दूसरी विभक्ति 'ஐ', तीसरी 'ஆல்', चौथी 'கு', पाँचवीं 'इन', छठी 'अदु', सातवीं 'कण', और आठवीं संबोधन विभक्ति (विली वेत्तुमाइ) है। अंत में, सभी आठ विभक्तियों के लिए दस उदाहरण लिखकर लाने का गृहकार्य दिया गया।",
+   "en": "Today in Tamil grammar, we learned about case markers, known as Vetrumai. Vetrumai helps differentiate the meaning of a noun, and there are a total of eight case types in Tamil. We looked at each one with examples: the second case uses 'ai', like Kannanai azhaithaen; the third uses 'aal', like kaththiyaal vettinaan; the fourth uses 'ku', like avanukkukkoduthaan; the fifth uses 'in', like malaiyin veezh aruvi; the sixth uses 'adhu', like enadhu puththagam; the seventh uses 'kan', like veettin-kan irunthaan; and the eighth is the vocative case, or Vili Vetrumai, like Kannaa, vaa. Finally, we received homework to write ten examples for all eight case suffixes.",
+   "ta": "இன்று தமிழ் இலக்கண வகுப்பில் வேற்றுமை பற்றிப் படித்தோம். பெயர்ச்சொல்லின் பொருளை வேறுபடுத்திக் காட்டுவது வேற்றுமை என்றும், தமிழில் மொத்தம் எட்டு வேற்றுமைகள் உள்ளன என்றும் தெரிந்து கொண்டோம். இரண்டாம் வேற்றுமை 'ஐ' (கண்ணனை அழைத்தேன்), மூன்றாம் வேற்றுமை 'ஆல்' (கத்தியால் வெட்டினான்), நான்காம் வேற்றுமை 'கு' (அவனுக்குக் கொடுத்தான்), ஐந்தாம் வேற்றுமை 'இன்' (மலையின் வீழ் அருவி), ஆறாம் வேற்றுமை 'அது' (எனது புத்தகம்), ஏழாம் வேற்றுமை 'கண்' (வீட்டின்கண் இருந்தான்), எட்டாம் வேற்றுமை விளி வேற்றுமை (கண்ணா, வா) ஆகியவற்றை எடுத்துக்காட்டுகளுடன் கற்றோம். இறுதியாக, எட்டு வேற்றுமை உருபுகளுக்கும் பத்து எடுத்துக்காட்டுகள் எழுதி வரும்படி வீட்டுப்பாடம் தரப்பட்டது."
+  },
+  "parent_line": {
+   "hi": "आज {child} ने आठ तमिल विभक्तियों और उनके प्रत्ययों के बारे में सीखा। क्या आप आज सीखे गए किन्हीं दो विभक्ति प्रत्ययों के नाम बता सकते हैं?",
+   "ta": "இன்று {child} தமிழில் உள்ள எட்டு வேற்றுமை உருபுகள் பற்றிக் கற்றுக்கொண்டார்கள். இன்று நீங்கள் கற்ற இரண்டு வேற்றுமை உருபுகளைக் கூற முடியுமா?",
+   "en": "Today {child} learned about the eight Tamil case markers and their suffixes. Can you name any two case suffixes you learned today?"
+  },
+  "langs": [
+   "ta",
+   "en",
+   "hi"
+  ]
+ }
+}
