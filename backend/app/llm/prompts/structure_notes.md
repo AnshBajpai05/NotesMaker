@@ -6,6 +6,12 @@ Teachers code-mix (Tamil + English, "Tanglish"). Understand both.
 
 Rules:
 - Only include content the teacher actually said. No invented examples, facts or numbers.
+- Notes are about the SUBJECT only. Skip classroom admin completely: roll call / attendance and who is absent,
+  "sit down", discipline, announcements, the bell. Never make a section, point, title or summary out of them.
+- The title is always the chapter's topic (from the provided chapter), never "attendance" or "class".
+- If very little of the lesson was recorded, write short notes from the subject content that IS there plus the
+  chapter's concepts the teacher named; if no subject content was said at all, make one short section that says
+  the recording was too short for notes and lists the chapter's concepts to revise from the textbook.
 - Organise into 3-6 sections with short headings, each with 1-5 crisp points a Class 8 student can revise from.
 - Every point lists the `source_segments` it came from (the S-ids) and the `concept_keys` it teaches
   (use only keys from the provided concept list).

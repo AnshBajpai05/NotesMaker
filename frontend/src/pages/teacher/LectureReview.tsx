@@ -205,7 +205,7 @@ export default function LectureReview() {
                     <span className="grid size-8 place-items-center rounded-full bg-white text-sm font-bold">{a.student.first_name[0]}</span>
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-bold">{a.student.first_name} {a.student.last_name}</div>
-                      <div className="flex items-center gap-1 text-[11px] text-ink-soft"><Clock size={11} /> {a.seconds_after_bell !== null ? `notes + Tamil voice summary ${Math.round(a.seconds_after_bell)} s after the bell` : "queued"}</div>
+                      <div className="flex items-center gap-1 text-[11px] text-ink-soft"><Clock size={11} /> {a.seconds_after_bell !== null ? `notes + voice summary ${Math.round(a.seconds_after_bell)} s after the bell` : "queued"}</div>
                     </div>
                     <span className={cx("text-[11px] font-bold", a.opened_notes ? "text-leaf" : "text-ink-soft")}>{a.opened_notes ? "✓ read" : "unread"}</span>
                     <span className={cx("text-[11px] font-bold", a.quiz_done ? "text-leaf" : "text-ink-soft")}>{a.quiz_done ? "✓ quiz" : "quiz"}</span>
