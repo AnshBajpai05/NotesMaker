@@ -42,7 +42,11 @@ export async function preferredMicId(): Promise<string | null> {
   const saved = savedMicId();
   const mics = await listMics().catch(() => []);
   if (saved && mics.some((m) => m.deviceId === saved)) return saved;
-  const external = mics.find((m) => /headset|usb|bluetooth|wired|lav|clip|external|earphone|neckband|bt/i.test(m.label) && m.deviceId !== "default");
+  // Android names its built-in call mic "Headset earpiece" (tuned for a phone held to the ear: nearly deaf on a
+  // table), so built-in labels never count as external.
+  const builtIn = /earpiece|speakerphone|built-?in|internal|default|communications|iphone|ipad/i;
+  const external = mics.find((m) => /headset|usb|bluetooth|wired|lav|clip|external|earphone|neckband|\bbt\b/i.test(m.label)
+    && !builtIn.test(m.label) && m.deviceId !== "default");
   return external?.deviceId ?? null;
 }
 

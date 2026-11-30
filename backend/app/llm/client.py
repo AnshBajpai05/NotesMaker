@@ -313,7 +313,7 @@ async def call_tool(prompt_name: str, payload: dict[str, Any], output_model: typ
                 log.warning("LLM %s provider error on %s (attempt %d): %s", prompt_name, model, attempt + 1, error[:300])
                 retried = True
             except Exception as e:  # noqa: BLE001 - SDK errors (rate limits etc.)
-                error = f"{provider}/{model}: {e!r}"[:1500]
+                error = redact(f"{provider}/{model}: {e!r}")[:1500]
                 log.warning("LLM %s unexpected error on %s: %s", prompt_name, model, error[:300])
                 retried = True
                 break
