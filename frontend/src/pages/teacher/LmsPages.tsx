@@ -12,6 +12,8 @@ import { StatusBadge } from "./TeacherHome";
 
 type Klass = { section_id: string; section: string; subject: string; subject_name: ML; color: string; students: number };
 const Loading = () => <div className="grid place-items-center py-16"><Spinner /></div>;
+// A principal (or a teacher with no timetable yet) has no classes: say so instead of waiting for one forever.
+const NoClasses = () => <Empty>No classes are assigned to you. Class pages appear once you teach a period.</Empty>;
 
 function useClasses() {
   const [classes, setClasses] = useState<Klass[] | null>(null);
@@ -111,7 +113,7 @@ export function TeacherHomework() {
   return (
     <Shell wide>
       <PageTitle title="Homework" sub="Set it by voice or by typing. Students see it in their portal; parents get a voice note." />
-      {!classes ? <Loading /> : (
+      {!classes ? <Loading /> : classes.length === 0 ? <NoClasses /> : (
         <>
           <ClassPicker classes={classes} value={idx} onChange={setIdx} />
           <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr]">
@@ -194,8 +196,8 @@ export function Gradebook() {
   return (
     <Shell wide>
       <PageTitle title="Gradebook" sub="Enter marks once; students and parents see them in their portal."
-        right={<div className="flex gap-2">{dirty && <Button onClick={save} busy={saving}><Check size={16} /> Save marks</Button>}<Button variant="secondary" onClick={() => setAdding(true)}><Plus size={16} /> New test</Button></div>} />
-      {!classes ? <Loading /> : (
+        right={classes && classes.length > 0 ? <div className="flex gap-2">{dirty && <Button onClick={save} busy={saving}><Check size={16} /> Save marks</Button>}<Button variant="secondary" onClick={() => setAdding(true)}><Plus size={16} /> New test</Button></div> : undefined} />
+      {!classes ? <Loading /> : classes.length === 0 ? <NoClasses /> : (
         <>
           <ClassPicker classes={classes} value={idx} onChange={setIdx} />
           {adding && (
@@ -257,7 +259,7 @@ export function TeacherStudents() {
   return (
     <Shell wide>
       <PageTitle title="Students" sub="Attendance, marks and homework for each child, in one place." />
-      {!classes ? <Loading /> : (
+      {!classes ? <Loading /> : classes.length === 0 ? <NoClasses /> : (
         <>
           <ClassPicker classes={classes} value={idx} onChange={setIdx} bySection />
           {!roster ? <Loading /> : (
