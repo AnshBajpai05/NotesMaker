@@ -1,0 +1,51 @@
+# Starts the app exactly the way the judges will: `docker compose up`, no .env file, no keys.
+name: docker-compose smoke test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: No .env, no keys
+        run: test ! -f .env && test ! -f backend/.env
+      - name: docker compose up
+        run: docker compose up --build -d
+      - name: Wait until healthy
+        run: |
+          for i in $(seq 1 60); do
+            curl -fsS http://localhost:8000/healthz && exit 0
+            sleep 3
+          done
+          docker compose logs; exit 1
+      - name: Port 8000 shows the app, not a default page
+        run: curl -fsS http://localhost:8000/ | tee /tmp/index.html | grep -q "<title>NotesMate</title>"
+      - name: API works with zero keys (mock providers, seeded demo school)
+        run: |
+          set -e
+          curl -fsS http://localhost:8000/api/config
+          T=$(curl -fsS -X POST http://localhost:8000/api/auth/demo-login -H 'content-type: application/json' -d '{"keyword":"lakshmi"}' | python3 -c 'import sys,json; print(json.load(sys.stdin)["token"])')
+          curl -fsS http://localhost:8000/api/me -H "Authorization: Bearer $T" | grep -q '"teacher"'
+          F=$(curl -fsS -X POST http://localhost:8000/api/auth/demo-login -H 'content-type: application/json' -d '{"keyword":"rahul"}' | python3 -c 'import sys,json; print(json.load(sys.stdin)["token"])')
+          curl -fsS http://localhost:8000/api/me -H "Authorization: Bearer $F" | grep -q '"parent"'
+      - name: Logs
+        if: always()
+        run: docker compose logs --tail=80
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: pip install uv
+      - name: Backend tests (offline mocks)
+        working-directory: backend
+        run: uv sync --frozen && uv run pytest -q
