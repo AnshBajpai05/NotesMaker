@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import os
+import re
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -96,6 +98,14 @@ class Settings(BaseSettings):
                 return f"sqlite:///{path.as_posix()}"
         return url
 
+    @model_validator(mode="after")
+    def _strip_keys(self) -> Settings:
+        # Keys pasted into a hosting dashboard often carry a trailing newline, which breaks the Authorization header.
+        for name in type(self).model_fields:
+            if name.endswith("_api_key"):
+                setattr(self, name, (getattr(self, name) or "").strip())
+        return self
+
     def stt_chain_override(self, lang: str | None) -> str:
         if not lang:
             return ""
@@ -103,6 +113,21 @@ class Settings(BaseSettings):
             f"STT_PROVIDER_CHAIN_{lang.upper()}", ""
         )
         return value.strip()
+
+
+_SECRET_RE = re.compile(r"(Bearer\s+)\S+|\b(?:gsk_|AIza|sk-ant-|sk-|sk_)[A-Za-z0-9_.\-]{8,}|\bAQ\.[A-Za-z0-9_.\-]{8,}")
+
+
+def redact(text: str | None) -> str | None:
+    """Remove API keys from text that gets stored or shown (provider errors can echo the Authorization header)."""
+    if not text:
+        return text
+    s = get_settings()
+    for name in type(s).model_fields:
+        value = getattr(s, name) if name.endswith("_api_key") else ""
+        if value and len(value) >= 8:
+            text = text.replace(value, "***")
+    return _SECRET_RE.sub(lambda m: (m.group(1) or "") + "***", text)
 
 
 @lru_cache

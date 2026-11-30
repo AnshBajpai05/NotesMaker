@@ -254,3 +254,14 @@ checks the page, a teacher login and a family login. The image now runs as any u
 time. The live link is a free Render web service built from the same commit
 (Hugging Face now needs PRO for Docker Spaces); a scheduled workflow pings it so it never sleeps during judging. The mock attendance line now names Rahul
 (the film's absent child) instead of Ravi, so the sick-day story also works offline; still four absent, 36 present.
+
+### D37 · iPhone mic, pasted keys, and keys in error logs (found on the live link)
+Real-phone tests on the Render deploy found three problems. (1) On iPhones every browser is WebKit, and WebKit gives
+a silent stream, with no error, when the mic feeds an AudioContext at a non-native rate (we asked for 16 kHz). The
+mic check said "too quiet" and a whole class came back as silence. `openMic()` now uses the device rate on WebKit and
+our own resampler (checked with an iPhone user agent: the clip is heard, not flagged as silence). (2) A key pasted
+into the hosting dashboard kept its trailing newline, so every Groq call failed with "Illegal header value". Settings
+now strip every `*_api_key`. (3) That error text echoed the Authorization header into `LlmLog`, which `/dev/voice`
+shows to staff. `config.redact()` now removes configured key values and key-shaped strings wherever provider errors
+are stored or shown (LLM log, STT attempts, segment and lecture errors, the debug endpoint). The exposed Groq key is
+being rotated.

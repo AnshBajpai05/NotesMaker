@@ -11,7 +11,7 @@ from fastapi import HTTPException
 from sqlmodel import Session, select
 
 from app import sse
-from app.config import get_settings
+from app.config import get_settings, redact
 from app.db import aware, iso, new_session, utcnow
 from app.llm.client import call_tool
 from app.llm.schemas import OutlineOut
@@ -154,7 +154,7 @@ async def transcribe_segment(segment_id: str, mock_fixture: str | None = None) -
             tr = await voice_router.transcribe(wav, Purpose.LECTURE_SEGMENT, teacher,
                                                TranscribeExtra(materials=materials, mock_fixture=mock_fixture, seq=seg.seq))
         except SttError as e:
-            seg.status, seg.error = "failed", str(e)[:500]
+            seg.status, seg.error = "failed", redact(str(e))[:500]
             session.add(seg)
             session.commit()
             sse.publish(lecture_channel(lecture.id), "segment_failed", {"seq": seg.seq, "error": e.user_message})
@@ -266,7 +266,7 @@ async def finalize(lecture_id: str) -> None:
         with new_session() as session:
             lecture = session.get(Lecture, lecture_id)
             if lecture:
-                lecture.error = f"Notes failed: {e!r}"[:500]
+                lecture.error = redact(f"Notes failed: {e!r}")[:500]
                 lecture.status = "draft"
                 session.add(lecture)
                 session.commit()

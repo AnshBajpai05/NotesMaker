@@ -22,7 +22,7 @@ from typing import Any, TypeVar
 import httpx
 from pydantic import BaseModel, ValidationError
 
-from app.config import get_settings
+from app.config import get_settings, redact
 from app.db import new_session
 from app.models import LlmLog
 
@@ -298,18 +298,18 @@ async def call_tool(prompt_name: str, payload: dict[str, Any], output_model: typ
                 _log(prompt_name, provider, model, t0, True, retried, False, None)
                 return result
             except ValidationError as e:
-                error = f"{provider}/{model} validation: {e}"[:1500]
+                error = redact(f"{provider}/{model} validation: {e}")[:1500]
                 log.warning("LLM %s validation failed on %s (attempt %d): %s", prompt_name, model, attempt + 1, error[:300])
                 user = (base_user + "\n\nYour previous tool call failed validation:\n" + error
                         + "\nCall the tool again with valid input.")
                 retried = True
             except ProviderDown as e:
-                error = str(e)[:1500]
+                error = redact(str(e))[:1500]
                 log.warning("LLM %s: %s, trying next model", prompt_name, error[:200])
                 retried = True
                 break
             except (LlmError, httpx.HTTPError, json.JSONDecodeError) as e:
-                error = f"{provider}/{model}: {e}"[:1500]
+                error = redact(f"{provider}/{model}: {e}")[:1500]
                 log.warning("LLM %s provider error on %s (attempt %d): %s", prompt_name, model, attempt + 1, error[:300])
                 retried = True
             except Exception as e:  # noqa: BLE001 - SDK errors (rate limits etc.)

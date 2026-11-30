@@ -46,6 +46,14 @@ export async function preferredMicId(): Promise<string | null> {
   return external?.deviceId ?? null;
 }
 
+/** WebKit engines: every browser on iOS/iPadOS (Safari, Chrome, Edge...) and desktop Safari. */
+function isWebKit(): boolean {
+  const ua = navigator.userAgent;
+  const iOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const safari = /safari/i.test(ua) && !/chrome|chromium|crios|fxios|edg|android/i.test(ua);
+  return iOS || safari;
+}
+
 export async function openMic(onPcm: (pcm: Int16Array) => void, opts: { noiseSuppression?: boolean; deviceId?: string | null } = {}): Promise<MicHandle> {
   if (!navigator.mediaDevices?.getUserMedia) {
     throw new Error("This browser can't record audio. Open NotesMate in Chrome over https.");
@@ -59,12 +67,16 @@ export async function openMic(onPcm: (pcm: Int16Array) => void, opts: { noiseSup
     if (!deviceId) throw e;
     stream = await navigator.mediaDevices.getUserMedia({ audio: base }); // chosen mic unplugged: use the default
   }
-  let ctx: AudioContext;
+  let ctx: AudioContext | null = null;
   let source: MediaStreamAudioSourceNode;
   try {
+    // iPhone/iPad browsers (all WebKit) and Safari give a SILENT stream, with no error, when the mic feeds an
+    // AudioContext at a non-native rate. There we always take the device rate and resample ourselves.
+    if (isWebKit()) throw new Error("use the native rate");
     ctx = new AudioContext({ sampleRate: TARGET_SR });
     source = ctx.createMediaStreamSource(stream);
   } catch {
+    if (ctx) void ctx.close().catch(() => {});
     ctx = new AudioContext();
     source = ctx.createMediaStreamSource(stream);
   }

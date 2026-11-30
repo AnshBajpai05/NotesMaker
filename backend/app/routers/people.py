@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from sqlmodel import Session, select
 
 from app.auth import current_user, require_role
-from app.config import get_settings
+from app.config import get_settings, redact
 from app.db import get_session, iso
 from app.models import Circular, LlmLog, User, VoiceLog
 from app.services import circulars, parents
@@ -91,13 +91,13 @@ async def debug_voice(user: User = Depends(current_user), session: Session = Dep
     llm = session.exec(select(LlmLog).order_by(LlmLog.created_at.desc()).limit(30))  # type: ignore[union-attr]
     return {
         "chains": active_chain_summary(), "wispr_configured": bool(get_settings().wispr_api_key),
-        "wispr_last_auth_error": wispr.last_auth_error,
+        "wispr_last_auth_error": redact(wispr.last_auth_error),
         "voice": [{"id": r.id, "purpose": r.purpose, "provider": r.provider, "lang_requested": r.lang_requested,
                    "detected_language": r.detected_language, "audio_ms": r.audio_ms,
                    "provider_latency_ms": r.provider_latency_ms, "roundtrip_ms": r.roundtrip_ms,
-                   "fallback_used": r.fallback_used, "error": r.error, "attempts": r.attempts,
+                   "fallback_used": r.fallback_used, "error": redact(r.error), "attempts": r.attempts,
                    "created_at": iso(r.created_at)} for r in rows],
         "llm": [{"prompt": r.prompt_name, "provider": r.provider, "model": r.model, "latency_ms": r.latency_ms, "ok": r.ok,
-                 "retried": r.retried, "fell_back_to_mock": r.fell_back_to_mock, "error": (r.error or "")[:300],
+                 "retried": r.retried, "fell_back_to_mock": r.fell_back_to_mock, "error": redact(r.error or "")[:300],
                  "created_at": iso(r.created_at)} for r in llm],
     }

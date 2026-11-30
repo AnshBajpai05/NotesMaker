@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from app import langs
-from app.config import get_settings
+from app.config import get_settings, redact
 from app.db import new_session
 from app.models import VoiceLog
 from app.voice import audio, context, quality
@@ -204,22 +204,22 @@ async def transcribe(wav_bytes: bytes, purpose: Purpose, speaker: User,
         try:
             res = await _transcribe_one(provider, wav, call_language, ctx, extra)
         except ProviderUnavailable as e:
-            attempts.append({"provider": name, "status": "skipped", "reason": str(e)})
+            attempts.append({"provider": name, "status": "skipped", "reason": redact(str(e))})
             continue
         except ProviderAuthError as e:
             log.error("STT auth failure on %s: %s", name, e)
-            attempts.append({"provider": name, "status": "auth_error", "reason": str(e)})
-            last_error = str(e)
+            attempts.append({"provider": name, "status": "auth_error", "reason": redact(str(e))})
+            last_error = redact(str(e))
             continue
         except (ProviderError, SttError) as e:
-            attempts.append({"provider": name, "status": "error", "reason": str(e)[:300],
+            attempts.append({"provider": name, "status": "error", "reason": redact(str(e))[:300],
                              "ms": int((time.perf_counter() - t_call) * 1000)})
-            last_error = str(e)
+            last_error = redact(str(e))
             continue
         except Exception as e:  # noqa: BLE001 - never let one provider crash the chain
             log.exception("unexpected STT error from %s", name)
-            attempts.append({"provider": name, "status": "error", "reason": repr(e)[:300]})
-            last_error = repr(e)
+            attempts.append({"provider": name, "status": "error", "reason": redact(repr(e))[:300]})
+            last_error = redact(repr(e))
             continue
         ok, reason = (True, None) if name == "mock" else quality.check(res.text, audio_ms, voiced, language,
                                                                       res.detected_language)
