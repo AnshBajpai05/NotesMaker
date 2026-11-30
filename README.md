@@ -3,6 +3,10 @@
 **Every class becomes notes in each family's language + English the moment the bell rings, for every child,
 including the ones who were absent, and a voice note for parents who can't read the notebook.**
 
+**Live demo: https://notesmate-cjaf.onrender.com** (tap a "Demo shortcuts" keyword on the login page: `lakshmi`
+for the teacher, `rahul` / `kavya` / `arjun` for families, `principal`). Free hosting: if it was idle, the first load
+can take up to a minute.
+
 Voice-first learning platform for Indian schools, in **all 22 scheduled Indian languages + English**. Built for
 *India Runs on Voice* (Wispr Flow × Scaler), Education track. The app itself was built by dictating to
 Claude Code with Wispr Flow.
@@ -161,8 +165,8 @@ filter · role-based access on the server. Details in [docs/privacy.md](docs/pri
 
 ## Tests
 ```bash
-cd backend && uv run pytest        # 68 tests: context recipes, audio, quality checks, provider fallback,
-                                   # 413 split, Wispr request shape, LLM schema/retry, logins, full flows
+cd backend && uv run pytest        # 69 tests: context recipes, audio, quality checks, provider fallback,
+                                   # 413 split, Wispr request shape, LLM schema/retry, logins, key redaction, full flows
 ```
 
 ## Deploy (free)
