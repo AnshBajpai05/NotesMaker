@@ -176,6 +176,8 @@ On **Render** (free web service, no card): open
 key blank to keep its mock. Free instances sleep after 15 idle minutes, so `.github/workflows/keepalive.yml` pings
 `/healthz` every 10 minutes once the repo variable `LIVE_URL` is set. Any other Docker host works the same way
 (Hugging Face Docker Spaces need a PRO plan: `app_port: 8000`). The demo database seeds itself on boot.
+Deploys run from CI: once the smoke test and tests pass on `main`, `.github/workflows/docker.yml` calls the Render
+deploy hook stored in the `RENDER_DEPLOY_HOOK` repository secret.
 
 ## Repo map
 `IMPLEMENTATION_PLAN.md` (build plan + progress) · `DECISIONS.md` (every core decision and deviation) ·

@@ -49,3 +49,18 @@ jobs:
       - name: Backend tests (offline mocks)
         working-directory: backend
         run: uv sync --frozen && uv run pytest -q
+
+  # Render doesn't receive GitHub push events for this service, so CI triggers the deploy itself, only after
+  # the compose smoke test and the tests pass on main. The hook URL is a repository secret (RENDER_DEPLOY_HOOK).
+  deploy:
+    needs: [compose, tests]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger the Render deploy hook
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "RENDER_DEPLOY_HOOK secret not set: skipping deploy"; exit 0; fi
+          curl -fsS -X POST "$HOOK" > /dev/null && echo "Render deploy triggered"
