@@ -74,6 +74,54 @@ T: dict[str, dict[str, str]] = {
 }
 
 
+# Parent-facing messages in more Indian languages (machine-drafted; have a native speaker check before a pilot).
+_MORE: dict[str, dict[str, str]] = {
+    "absence_alert": {
+        "bn": "আজ {child} স্কুলে আসেনি। নোট আর ভয়েস সারাংশ {child}-এর অ্যাপে চলে গেছে। {summary}",
+        "te": "ఈరోజు {child} బడికి రాలేదు. నోట్స్, వాయిస్ సారాంశం ఇప్పటికే {child} యాప్‌లో ఉన్నాయి. {summary}",
+        "mr": "आज {child} शाळेत आले नाही. नोट्स आणि आवाजातील सारांश {child}च्या ॲपमध्ये आधीच आहेत. {summary}",
+        "gu": "આજે {child} શાળાએ આવ્યા નથી. નોંધ અને અવાજમાં સારાંશ {child}ની એપમાં આવી ગયા છે. {summary}",
+        "kn": "ಇಂದು {child} ಶಾಲೆಗೆ ಬರಲಿಲ್ಲ. ಟಿಪ್ಪಣಿಗಳು ಮತ್ತು ಧ್ವನಿ ಸಾರಾಂಶ ಈಗಾಗಲೇ {child} ಅವರ ಆ್ಯಪ್‌ನಲ್ಲಿವೆ. {summary}",
+        "ml": "ഇന്ന് {child} സ്കൂളിൽ വന്നില്ല. കുറിപ്പുകളും ശബ്ദ സംഗ്രഹവും {child}യുടെ ആപ്പിൽ ഇതിനകം ഉണ്ട്. {summary}",
+        "ur": "آج {child} اسکول نہیں آئے۔ نوٹس اور آواز میں خلاصہ {child} کی ایپ میں پہنچ گئے ہیں۔ {summary}",
+        "pa": "ਅੱਜ {child} ਸਕੂਲ ਨਹੀਂ ਆਏ। ਨੋਟਸ ਅਤੇ ਆਵਾਜ਼ ਵਿੱਚ ਸਾਰ {child} ਦੀ ਐਪ ਵਿੱਚ ਆ ਗਏ ਹਨ। {summary}",
+        "or": "ଆଜି {child} ସ୍କୁଲ ଆସିନାହାନ୍ତି। ନୋଟ୍ସ ଓ ଭଏସ୍ ସାରାଂଶ {child}ଙ୍କ ଆପରେ ପହଞ୍ଚିଗଲାଣି। {summary}",
+    },
+    "title_absence_alert": {
+        "bn": "আজ {child} ক্লাসে আসেনি", "te": "ఈరోజు {child} క్లాస్‌కు రాలేదు", "mr": "आज {child}चा वर्ग चुकला",
+        "gu": "આજે {child} વર્ગમાં ન હતા", "kn": "ಇಂದು {child} ತರಗತಿಗೆ ಬರಲಿಲ್ಲ", "ml": "ഇന്ന് {child} ക്ലാസിൽ വന്നില്ല",
+        "ur": "آج {child} کی کلاس چھوٹ گئی", "pa": "ਅੱਜ {child} ਦੀ ਕਲਾਸ ਛੁੱਟ ਗਈ", "or": "ଆଜି {child}ଙ୍କ କ୍ଲାସ ଛାଡ଼ିଗଲା",
+    },
+    "title_parent_daily": {
+        "bn": "আজ {child} কী শিখল", "te": "ఈరోజు {child} ఏమి నేర్చుకున్నారు", "mr": "आज {child} काय शिकले",
+        "gu": "આજે {child} શું શીખ્યા", "kn": "ಇಂದು {child} ಏನು ಕಲಿತರು", "ml": "ഇന്ന് {child} എന്ത് പഠിച്ചു",
+        "ur": "آج {child} نے کیا سیکھا", "pa": "ਅੱਜ {child} ਨੇ ਕੀ ਸਿੱਖਿਆ", "or": "ଆଜି {child} କଣ ଶିଖିଲେ",
+    },
+    "title_circular": {
+        "bn": "স্কুলের ঘোষণা", "te": "పాఠశాల ప్రకటన", "mr": "शाळेची सूचना", "gu": "શાળાની સૂચના", "kn": "ಶಾಲೆಯ ಪ್ರಕಟಣೆ",
+        "ml": "സ്കൂൾ അറിയിപ്പ്", "ur": "اسکول کا اعلان", "pa": "ਸਕੂਲ ਦੀ ਸੂਚਨਾ", "or": "ବିଦ୍ୟାଳୟ ସୂଚନା",
+    },
+    "title_voice_summary": {
+        "bn": "আজকের ক্লাসের ভয়েস সারাংশ", "te": "ఈరోజు క్లాస్ వాయిస్ సారాంశం", "mr": "आजच्या वर्गाचा आवाजातील सारांश",
+        "gu": "આજના વર્ગનો અવાજ સારાંશ", "kn": "ಇಂದಿನ ತರಗತಿಯ ಧ್ವನಿ ಸಾರಾಂಶ", "ml": "ഇന്നത്തെ ക്ലാസിന്റെ ശബ്ദ സംഗ്രഹം",
+        "ur": "آج کی کلاس کا آواز میں خلاصہ", "pa": "ਅੱਜ ਦੀ ਕਲਾਸ ਦਾ ਆਵਾਜ਼ ਸਾਰ", "or": "ଆଜିର କ୍ଲାସର ଭଏସ୍ ସାରାଂଶ",
+    },
+    "title_notes": {
+        "bn": "আজকের নোট: {title}", "te": "ఈరోజు నోట్స్: {title}", "mr": "आजच्या नोट्स: {title}", "gu": "આજની નોંધ: {title}",
+        "kn": "ಇಂದಿನ ಟಿಪ್ಪಣಿಗಳು: {title}", "ml": "ഇന്നത്തെ കുറിപ്പുകൾ: {title}", "ur": "آج کے نوٹس: {title}",
+        "pa": "ਅੱਜ ਦੇ ਨੋਟਸ: {title}", "or": "ଆଜିର ନୋଟ୍ସ: {title}",
+    },
+    "question_for_child": {
+        "bn": "{child}-কে জিজ্ঞাসা করুন: {question}", "te": "{child}ని అడగండి: {question}", "mr": "{child}ला विचारा: {question}",
+        "gu": "{child}ને પૂછો: {question}", "kn": "{child} ಅವರನ್ನು ಕೇಳಿ: {question}", "ml": "{child}യോട് ചോദിക്കൂ: {question}",
+        "ur": "{child} سے پوچھیں: {question}", "pa": "{child} ਨੂੰ ਪੁੱਛੋ: {question}", "or": "{child}ଙ୍କୁ ପଚାରନ୍ତୁ: {question}",
+    },
+}
+for _k, _v in _MORE.items():
+    for _lang, _text in _v.items():
+        T[_k].setdefault(_lang, _text)
+
+
 def t(key: str, lang: str, **kw: object) -> str:
     table = T[key]
     template = table.get(lang) or table["en"]

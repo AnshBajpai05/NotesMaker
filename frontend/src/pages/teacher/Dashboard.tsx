@@ -3,7 +3,7 @@ import { Sparkle, X } from "../../components/icons";
 import { PageTitle, Shell } from "../../components/Shell";
 import { Button, Card, cx, Empty, SectionTitle, Spinner } from "../../components/ui";
 import { authQuery, get, post } from "../../lib/api";
-import { mmss, pick } from "../../lib/i18n";
+import { mmss, pick, teacherClassLang } from "../../lib/i18n";
 import { useMe } from "../../lib/me";
 import { useSSE } from "../../lib/sse";
 import type { Confusion, ML } from "../../lib/types";
@@ -40,7 +40,7 @@ export function DashboardView({ sectionId, embedded }: { sectionId: string; embe
             onClick={async () => setDrill(await get<Drill>(`/api/dashboard/section/${sectionId}/concept/${h.concept_id}`))}>
             <div className={cx("text-4xl font-extrabold", i === 0 ? "text-coral" : "text-ink")}>{h.misses}<span className="text-lg font-bold text-ink-soft">/{h.total}</span></div>
             <div className="mt-1 text-[15px] font-bold leading-snug">{pick(h.headline, "en")}</div>
-            <div className="mt-1 text-[13px] text-ink-soft" lang="ta">{pick(h.headline, "ta")}</div>
+            <div className="mt-1 text-[13px] text-ink-soft" lang={teacherClassLang()}>{pick(h.headline, teacherClassLang())}</div>
           </Card>
         ))}
       </div>

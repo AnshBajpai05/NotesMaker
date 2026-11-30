@@ -58,7 +58,7 @@ export function MicSetup({ onClose }: { onClose: () => void }) {
         const rms = Math.sqrt(sum / Math.max(1, pcm.length));
         levels.push(rms);
         setLevel(Math.min(1, rms * 6));
-      }, { deviceId: micId || null });
+      }, { deviceId: micId || undefined }); // same mic the class recording will use
       stopRef.current = h.close;
       void listMics().then(setMics).catch(() => {}); // labels appear after permission
       await new Promise((r) => setTimeout(r, 5000));

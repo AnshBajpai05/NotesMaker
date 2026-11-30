@@ -52,14 +52,15 @@ function ReadAloud({ text, lang }: { text: string; lang: string }) {
   );
 }
 
-export function ReviseBox({ item, lang, onResolve }: { item: ReviseItem; lang: string; onResolve?: (id: string) => void }) {
+export function ReviseBox({ item, lang: uiLang, onResolve }: { item: ReviseItem; lang: string; onResolve?: (id: string) => void }) {
   const resolved = !!item.resolved_at;
+  const lang = item.text[uiLang] ? uiLang : "en"; // text language may differ from the UI language
   return (
     <div className={cx("animate-pop rounded-xl border-l-4 p-3", resolved ? "border-leaf bg-leaf-soft/60" : "border-marigold bg-marigold-soft")}>
       <div className="flex items-start gap-2">
         <Sparkle size={16} className={cx("mt-0.5 shrink-0", resolved ? "text-leaf" : "text-[#b86e00]")} />
         <div className="min-w-0 flex-1">
-          <div className={cx("text-xs font-bold uppercase tracking-wide", resolved ? "text-leaf" : "text-[#9a5b00]")}>{pick(item.title, lang) || ui("revise_this", lang)}</div>
+          <div className={cx("text-xs font-bold uppercase tracking-wide", resolved ? "text-leaf" : "text-[#9a5b00]")}>{pick(item.title, uiLang) || ui("revise_this", uiLang)}</div>
           <p className="mt-1 text-[15px] leading-relaxed" lang={lang}>{pick(item.text, lang)}</p>
           {lang !== "en" && item.text.en && <p className="mt-1 text-[13px] text-ink-soft" lang="en">{item.text.en}</p>}
         </div>
@@ -67,7 +68,7 @@ export function ReviseBox({ item, lang, onResolve }: { item: ReviseItem; lang: s
       </div>
       {onResolve && !resolved && (
         <button onClick={() => onResolve(item.id)} className="no-print mt-2 inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink shadow-sm">
-          <Check size={13} /> {ui("got_it", lang)}
+          <Check size={13} /> {ui("got_it", uiLang)}
         </button>
       )}
     </div>
@@ -89,8 +90,13 @@ type Props = {
   onDoubt?: (p: NotePoint) => void;
 };
 
-export function BilingualNote({ doc, lang, revise = [], onResolve, numbered, selectedPoint, onSelectPoint, highlight, onReplay, canReplay, onDoubt }: Props) {
-  const second = lang === "en" ? (doc.langs.find((l) => l !== "en") ?? "en") : "en";
+export function BilingualNote({ doc, lang: uiLang, revise = [], onResolve, numbered, selectedPoint, onSelectPoint, highlight, onReplay, canReplay, onDoubt }: Props) {
+  // The notes may not be in the family's language yet (translated on first open when an AI key is set).
+  // Then show them in English (or the class language) with the right script direction, and say so.
+  const available = doc.langs?.length ? doc.langs : ["en"];
+  const lang = available.includes(uiLang) ? uiLang : available.includes("en") ? "en" : available[0];
+  const missing = lang !== uiLang;
+  const second = lang === "en" ? (available.find((l) => l !== "en") ?? "en") : "en";
   const [view, setView] = useState<"both" | "primary" | "second">("both");
   const byPoint = useMemo(() => {
     const m = new Map<string, ReviseItem[]>();
@@ -111,6 +117,11 @@ export function BilingualNote({ doc, lang, revise = [], onResolve, numbered, sel
 
   return (
     <div>
+      {missing && (
+        <div className="no-print mb-3 rounded-xl bg-sky px-3 py-2 text-xs font-semibold text-ink-2">
+          🌐 <span lang={uiLang}>{LANG_LABEL[uiLang] ?? uiLang}</span>: not translated yet · showing {LANG_LABEL[lang] ?? lang}
+        </div>
+      )}
       <div className="no-print mb-3 flex items-center gap-1 rounded-full bg-paper-2 p-1 text-xs font-semibold">
         {([["both", `${LANG_LABEL[lang]} + ${LANG_LABEL[second]}`], ["primary", LANG_LABEL[lang]], ["second", LANG_LABEL[second]]] as const).map(([k, label]) =>
           (k !== "both" || second !== lang) && (
@@ -153,7 +164,7 @@ export function BilingualNote({ doc, lang, revise = [], onResolve, numbered, sel
                             className={cx("inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold", canReplay ? "bg-sky text-ink-2" : "bg-paper-2 text-ink-soft")}
                             title={canReplay ? "Play this moment of the class" : "From this moment of the class"}
                           >
-                            {canReplay ? <Replay size={12} /> : null} <span lang={lang}>{canReplay ? `${ui("play_this_part", lang)} · ` : ""}</span>{mmss(p.source_start_ms)}
+                            {canReplay ? <Replay size={12} /> : null} <span lang={uiLang}>{canReplay ? `${ui("play_this_part", uiLang)} · ` : ""}</span>{mmss(p.source_start_ms)}
                           </button>
                         )}
                         {onDoubt && (
@@ -164,7 +175,7 @@ export function BilingualNote({ doc, lang, revise = [], onResolve, numbered, sel
                             }}
                             className="inline-flex items-center gap-1 rounded-full bg-coral-soft px-3 py-1.5 text-xs font-bold text-coral"
                           >
-                            🙋 <span lang={lang}>{ui("didnt_get_this", lang)}</span>
+                            🙋 <span lang={uiLang}>{ui("didnt_get_this", uiLang)}</span>
                           </button>
                         )}
                       </div>

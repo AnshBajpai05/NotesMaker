@@ -211,6 +211,12 @@ def seed(session: Session, full: bool = True) -> dict[str, Any]:
             sec_students.append(st)
             session.add(st)
         students_by_section[name] = sec_students
+        if name == "8A" and sec_students:
+            # Kavya's younger brother is in 8A: one family phone, two children (tap to switch in the family app)
+            bro = sec_students[0]
+            bro.first_name, bro.last_name, bro.lang = "Karthik", "Selvam", "ta"
+            session.add(User(role="parent", first_name="Selvi", last_name="Selvam", lang="ta", school_id=school.id,
+                             child_id=bro.id, relation="Amma", phone="9840011001"))
         started = now - timedelta(days=rng.randint(2, 4), hours=2)
         lec = Lecture(section_id=s2.id, teacher_id=t2.id, chapter_id=ch.id, status="published", started_at=started,
                       ended_at=started + timedelta(minutes=40), published_at=started + timedelta(minutes=45))

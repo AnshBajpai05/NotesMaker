@@ -41,6 +41,13 @@ export function AudioPlayer({ url, text, lang, size = "md", label, onPlay, class
   }
 
   useEffect(() => () => stop(), []);
+  useEffect(() => {
+    // a new voice note in the same player: drop the old audio element
+    audio.current?.pause();
+    audio.current = null;
+    setPlaying(false);
+    setProgress(0);
+  }, [url, text]);
 
   function stop() {
     audio.current?.pause();
@@ -67,7 +74,7 @@ export function AudioPlayer({ url, text, lang, size = "md", label, onPlay, class
       audio.current.playbackRate = rate;
       void audio.current.play().catch(() => setPlaying(false));
       setPlaying(true);
-    } else if ("speechSynthesis" in window) {
+    } else if ("speechSynthesis" in window && SPEECH_LANG[lang]) {
       const u = new SpeechSynthesisUtterance(text);
       if (SPEECH_LANG[lang]) u.lang = SPEECH_LANG[lang];
       const v = u.lang ? window.speechSynthesis.getVoices().find((x) => x.lang.toLowerCase().startsWith(u.lang.toLowerCase().slice(0, 2))) : undefined;
@@ -101,7 +108,7 @@ export function AudioPlayer({ url, text, lang, size = "md", label, onPlay, class
           </div>
           {!url && (
             <div className="mt-1 flex items-center gap-1 text-[11px] text-ink-soft">
-              <Speaker size={11} /> phone voice
+              <Speaker size={11} /> {SPEECH_LANG[lang] ? "phone voice" : "no voice for this language yet: read the text"}
             </div>
           )}
         </div>

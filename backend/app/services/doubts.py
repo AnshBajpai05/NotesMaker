@@ -113,6 +113,27 @@ async def cluster(lecture_id: str) -> list[DoubtCluster]:
     return rows
 
 
+_clustering: set[str] = set()
+
+
+def schedule_cluster(lecture_id: str) -> None:
+    """Re-group a lecture's doubts soon. Many doubts arriving together trigger one run at a time
+    (concurrent runs would delete each other's clusters)."""
+    _dirty.add(lecture_id)
+    if lecture_id not in _clustering:
+        spawn(_cluster_debounced(lecture_id), name=f"doubt-cluster-{lecture_id}")
+
+
+async def _cluster_debounced(lecture_id: str) -> None:
+    _clustering.add(lecture_id)
+    try:
+        while lecture_id in _dirty:
+            await asyncio.sleep(1.0)
+            await cluster(lecture_id)
+    finally:
+        _clustering.discard(lecture_id)
+
+
 async def ask_at_home(session: Session, student: User, note: Note, lecture: Lecture, point_id: str | None,
                       text: str, lang: str | None) -> dict[str, Any]:
     """A doubt asked on the published notes: pin, answer, add a Revise box, re-cluster for the teacher."""
@@ -137,8 +158,7 @@ async def ask_at_home(session: Session, student: User, note: Note, lecture: Lect
     item = add_revise(session, student, concept=concept, source="doubt", source_id=d.id, text=answer["answer"],
                       note=note, point_id=d.point_id)
     session.commit()
-    _dirty.add(lecture.id)
-    spawn(cluster(lecture.id), name=f"doubt-cluster-{lecture.id}")
+    schedule_cluster(lecture.id)
     sse.publish(lecture_channel(lecture.id), "doubt", {"offset_ms": offset_ms, "text": question})
     return {"id": d.id, "offset_ms": offset_ms, "point_id": d.point_id, "answer": answer["answer"],
             "steps": answer.get("steps", []), "revise_id": item.id}

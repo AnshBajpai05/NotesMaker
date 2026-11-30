@@ -6,11 +6,11 @@ import { Check, Clock, Send, Sparkle } from "../../components/icons";
 import { PageTitle, Shell } from "../../components/Shell";
 import { Badge, Button, Card, cx, ErrorNote, SectionTitle, Spinner, useToast } from "../../components/ui";
 import { VoiceButton } from "../../components/VoiceButton";
-import { get, post, postForm } from "../../lib/api";
-import { clock, pick } from "../../lib/i18n";
+import { authQuery, get, post, postForm } from "../../lib/api";
+import { classLang, clock, pick, teacherClassLang } from "../../lib/i18n";
 import { useMe } from "../../lib/me";
 import { useSSE } from "../../lib/sse";
-import type { Confusion, Lecture, ML, NoteView } from "../../lib/types";
+import type { Confusion, Lecture, ML, NotePoint, NoteView } from "../../lib/types";
 import { StatusBadge } from "./TeacherHome";
 
 type Catchup = {
@@ -44,7 +44,7 @@ function HomeworkCard({ sectionId, lectureId }: { sectionId: string; lectureId: 
           <div className="text-sm italic text-ink-soft">"{res.heard}"</div>
           <div className="mt-2 rounded-xl bg-paper-2 p-3 text-sm">
             <div className="font-bold">{pick(res.homework.text, "en")}</div>
-            <div lang="ta">{pick(res.homework.text, "ta")}</div>
+            <div lang={teacherClassLang()}>{pick(res.homework.text, teacherClassLang())}</div>
           </div>
           <div className="mt-2 flex items-center gap-1 text-sm font-semibold text-leaf"><Check size={16} /> Sent to {res.students} students · {res.parents} parents got a voice note</div>
         </div>
@@ -137,11 +137,17 @@ export default function LectureReview() {
   const isDraft = lecture.status === "draft";
   const published = lecture.status === "published";
 
+  const cl = classLang(lecture.section?.lecture_langs);
+  async function replayPoint(p: NotePoint) {
+    if (p.source_start_ms === null) return;
+    const m = await get<{ available: boolean; url?: string; start_s?: number }>(`/api/lectures/${lecture!.id}/moment?ms=${p.source_start_ms}`).catch(() => null);
+    if (m?.available && m.url) void new Audio(`${m.url}?${authQuery()}#t=${Math.floor(m.start_s ?? 0)}`).play().catch(() => {});
+  }
   return (
     <Shell wide>
       <PageTitle
         title={note ? pick(note.content.title, "en") : "Class notes"}
-        sub={<span lang="ta">{note ? pick(note.content.title, "ta") : ""} · Class {lecture.section?.name} · {clock(lecture.started_at)}</span>}
+        sub={<span lang={cl}>{note ? pick(note.content.title, cl) : ""} · Class {lecture.section?.name} · {clock(lecture.started_at)}</span>}
         right={<StatusBadge status={lecture.status} />}
       />
       {err && <ErrorNote>{err}</ErrorNote>}
@@ -166,7 +172,7 @@ export default function LectureReview() {
                   <Check size={18} /> Published {clock(lecture.published_at)}: every student has these notes in their language.
                 </div>
               )}
-              <BilingualNote doc={note.content} lang="ta" numbered={isDraft} selectedPoint={isDraft ? selected : null} onSelectPoint={isDraft ? (p) => setSelected((s) => (s === p ? null : p)) : undefined} highlight={changed} />
+              <BilingualNote doc={note.content} lang={cl} canReplay onReplay={replayPoint} numbered={isDraft} selectedPoint={isDraft ? selected : null} onSelectPoint={isDraft ? (p) => setSelected((s) => (s === p ? null : p)) : undefined} highlight={changed} />
               <div className="mt-2 text-right text-[11px] text-ink-soft">v{note.version} · notes by {note.llm_provider}</div>
             </Card>
           )}
@@ -214,7 +220,7 @@ export default function LectureReview() {
 
           <Card className="p-4">
             <h2 className="mb-3 font-extrabold">Where the class got confused</h2>
-            <ConfusionMap data={confusion} lang="ta" compact />
+            <ConfusionMap data={confusion} lang={cl} compact />
             {published && confusion?.clusters.length ? (
               <p className="mt-2 text-xs text-ink-soft"><Sparkle size={12} className="mr-1 inline" />Each confused student's notes now carry a simpler explanation at that spot.</p>
             ) : null}

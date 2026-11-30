@@ -47,6 +47,12 @@ def test_stt_chain_per_language(monkeypatch):
         reset_settings_cache()
 
 
+def test_tts_fallback_voice_reads_the_same_script():
+    for lang in langs.LANGS:
+        if lang.tts_fallback:
+            assert langs.get(lang.tts_fallback).script == lang.script, lang.code
+
+
 def test_tts_never_english_voice_for_indian_text():
     from app.tts.service import EDGE_VOICES
 
@@ -128,3 +134,48 @@ async def test_doubt_at_home_on_notes(client):
     rows = (await client.get("/api/teacher/doubts", headers=T)).json()
     assert any(r["note_id"] == note_id and r["total"] >= 2 for r in rows)
     assert "kavya" not in str(rows).lower()  # anonymous for the teacher's grouped view
+
+
+async def test_family_with_two_children_switches(client):
+    from tests.test_lms import otp_token
+
+    H, prof = await otp_token(client, "9840011001", "parent")
+    me = (await client.get("/api/me", headers=H)).json()
+    kids = {c["first_name"]: c for c in me["children"]}
+    assert set(kids) == {"Kavya", "Karthik"}
+    r = await client.post("/api/auth/switch-child", json={"parent_id": kids["Karthik"]["parent_id"]}, headers=H)
+    assert r.status_code == 200
+    H2 = {"Authorization": f"Bearer {r.json()['token']}"}
+    me2 = (await client.get("/api/me", headers=H2)).json()
+    assert me2["child"]["first_name"] == "Karthik" and me2["section"]["name"] == "8A"
+    other = persona_id("arjun_father")  # not this family's
+    assert (await client.post("/api/auth/switch-child", json={"parent_id": other}, headers=H2)).status_code == 403
+
+
+async def test_note_translated_on_first_open(client, monkeypatch):
+    """With an AI provider, a family language the notes aren't in is translated once and cached."""
+    from app.llm import client as llm_client
+    from app.llm.schemas import TranslateOut
+
+    calls = []
+
+    async def fake_call_tool(name, payload, model, langs=None):
+        calls.append(name)
+        assert name == "translate_note" and payload["target_code"] == "bn"
+        return TranslateOut(items=[{"key": i["key"], "text": "বাংলা " + i["text"]} for i in payload["items"]])
+
+    monkeypatch.setattr(llm_client, "active_provider", lambda: "gemini")
+    monkeypatch.setattr(llm_client, "call_tool", fake_call_tool)
+    F = as_("arjun_father")
+    await client.patch("/api/me", json={"lang": "bn"}, headers=F)
+    with new_session() as s:
+        arjun = s.get(User, persona_id("arjun"))
+        note = s.exec(select(Note).join(Lecture, Note.lecture_id == Lecture.id)
+                      .where(Note.status == "published", Lecture.section_id == arjun.section_id)).first()
+        note_id = note.id
+    v = (await client.get(f"/api/notes/{note_id}", headers=F)).json()
+    assert "bn" in v["langs"] and v["content"]["title"]["bn"].startswith("বাংলা")
+    assert v["content"]["sections"][0]["points"][0]["text"]["bn"].startswith("বাংলা")
+    v2 = (await client.get(f"/api/notes/{note_id}", headers=F)).json()
+    assert v2["content"]["title"]["bn"] == v["content"]["title"]["bn"] and calls == ["translate_note"]  # cached
+    await client.patch("/api/me", json={"lang": "ta"}, headers=F)

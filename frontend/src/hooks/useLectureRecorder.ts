@@ -16,7 +16,7 @@ export function useLectureRecorder(opts: { minS: number; maxS: number }) {
   const [segments, setSegments] = useState(0);
   const [pending, setPending] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  /** true when the teacher has been hard to hear for 20 s (phone too far, mic not clipped on) */
+  /** true when the teacher has been hard to hear for 40 s (phone too far, mic not clipped on) */
   const [tooQuiet, setTooQuiet] = useState(false);
   const lastLoud = useRef(0);
   const mic = useRef<MicHandle | null>(null);
@@ -46,7 +46,7 @@ export function useLectureRecorder(opts: { minS: number; maxS: number }) {
       s.onLevel = (r) => {
         const now = performance.now();
         if (r > 0.02) lastLoud.current = now; // a voice at a normal distance is well above this
-        const quiet = now - lastLoud.current > 20000;
+        const quiet = now - lastLoud.current > 40000; // 40 s: writing on the board in silence is normal
         setTooQuiet((q) => (q === quiet ? q : quiet));
         if (now - lastLevel > 120) {
           lastLevel = now;

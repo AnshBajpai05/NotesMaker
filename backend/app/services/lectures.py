@@ -165,10 +165,10 @@ async def transcribe_segment(segment_id: str, mock_fixture: str | None = None) -
         if get_settings().lecture_audio_retention_days > 0 and not seg.replay_path:
             from app.voice.audio import compress_for_replay
 
-            ogg = str(Path(seg.audio_path).with_suffix(".ogg"))
+            m4a = str(Path(seg.audio_path).with_suffix(".m4a"))
             try:
-                if await asyncio.to_thread(compress_for_replay, seg.audio_path, ogg):
-                    seg.replay_path = ogg
+                if await asyncio.to_thread(compress_for_replay, seg.audio_path, m4a):
+                    seg.replay_path = m4a
             except Exception:  # noqa: BLE001 - replay is a nice-to-have; never fail the transcript
                 log.warning("could not keep replay audio for segment %s", seg.id)
         if get_settings().audio_retention_hours <= 0:

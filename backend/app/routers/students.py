@@ -83,6 +83,14 @@ async def ask_on_notes(note_id: str, point_id: str | None = Form(None), utteranc
     lec = get_or_404(session, Lecture, note.lecture_id)
     if note.status != "published" or lec.section_id != student.section_id:
         raise HTTPException(404, "Note not found")
+    from datetime import timedelta
+
+    from app.models import Doubt
+
+    recent = session.exec(select(Doubt).where(Doubt.student_id == student.id,
+                                              Doubt.created_at >= utcnow() - timedelta(minutes=1))).all()
+    if len(recent) >= 5:  # a child tapping again and again: one answer is enough
+        raise HTTPException(429, "Please wait a minute before asking again.")
     heard_text, lang, meta = (text or "").strip(), student.lang, None
     if utterance_id or audio is not None or x_mock_fixture:
         heard = await resolve_speech(session, student, Purpose.DOUBT, utterance_id=utterance_id, audio=audio,

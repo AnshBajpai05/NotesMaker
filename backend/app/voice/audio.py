@@ -154,14 +154,15 @@ async def ensure_wav16k_mono(data: bytes) -> bytes:
 
 
 def compress_for_replay(wav_path: str, out_path: str) -> bool:
-    """Keep the teacher's lecture for replay as small mono Opus (~10 MB/hour). Students' voices are never kept."""
+    """Keep the teacher's lecture for replay as small mono AAC/M4A (~14 MB/hour; plays on Android and iPhone).
+    Students' voices are never kept."""
     import shutil
     import subprocess
 
     if not shutil.which("ffmpeg"):
         return False
-    r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav_path, "-ac", "1", "-c:a", "libopus",
-                        "-b:a", "20k", out_path], capture_output=True, timeout=60)
+    r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav_path, "-ac", "1", "-c:a", "aac",
+                        "-b:a", "32k", "-movflags", "+faststart", out_path], capture_output=True, timeout=60)
     return r.returncode == 0
 
 

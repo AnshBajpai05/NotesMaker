@@ -10,17 +10,17 @@ export const SPEECH_LANG: Record<string, string> = Object.fromEntries(
 );
 
 /** Speak text with the phone's own voice in the right language (used when no server voice exists). */
-export function speakWithPhone(text: string, lang: string) {
-  if (!window.speechSynthesis) return;
-  const u = new SpeechSynthesisUtterance(text);
+export function speakWithPhone(text: string, lang: string): boolean {
+  if (!window.speechSynthesis) return false;
   const tag = SPEECH_LANG[lang];
-  if (tag) {
-    u.lang = tag;
-    const v = window.speechSynthesis.getVoices().find((x) => x.lang.toLowerCase().replace("_", "-").startsWith(tag.toLowerCase().slice(0, 2)));
-    if (v) u.voice = v;
-  }
+  if (!tag) return false; // no voice for this script on phones (e.g. Santali): never read it with an English voice
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = tag;
+  const v = window.speechSynthesis.getVoices().find((x) => x.lang.toLowerCase().replace("_", "-").startsWith(tag.toLowerCase().slice(0, 2)));
+  if (v) u.voice = v;
   window.speechSynthesis.cancel();
   window.speechSynthesis.speak(u);
+  return true;
 }
 
 export function pick(ml: ML | null | undefined, lang: string, fallback = "en"): string {
@@ -89,4 +89,18 @@ export function timeAgo(iso: string | null | undefined): string {
 export function clock(iso: string | null | undefined): string {
   if (!iso) return "";
   return new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+}
+
+/** The class's own teaching language (first non-English lecture language), for teacher screens. */
+export function classLang(langs?: string[] | null): string {
+  return (langs ?? []).find((l) => l !== "en") ?? "en";
+}
+
+/** Current teacher's class language (falls back to the language of whatever is on screen). */
+let _teacherClassLang = "ta";
+export function setTeacherClassLang(l: string) {
+  _teacherClassLang = l;
+}
+export function teacherClassLang(): string {
+  return _teacherClassLang;
 }

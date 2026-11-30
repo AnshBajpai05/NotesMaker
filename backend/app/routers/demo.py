@@ -145,6 +145,8 @@ async def step_doubts(session: Session = Depends(get_session)) -> dict:
     utt, _ = await transcribe_to_utterance(session, student, Purpose.DOUBT, None, f"lecture:{lec.id}", "doubt_formula")
     point = point_for_offset(note.content, 4 * 60000 + 40000)
     await doubts.ask_at_home(session, student, note, lec, point["id"] if point else None, utt.text, utt.detected_language)
+    while lec.id in doubts._clustering:  # let the scheduled run finish, then group once more
+        await asyncio.sleep(0.2)
     await doubts.cluster(lec.id)
     return {"doubts": created, "confusion": doubts.confusion(session, session.get(Lecture, lec.id))}
 

@@ -56,7 +56,7 @@ export function PortalHomework() {
   const done = rows?.filter((r) => r.state === "done") ?? [];
   return (
     <Shell>
-      <PageTitle title={ui("homework", lang)} sub={me?.role === "parent" ? "What your child has to do, and what's done." : "Tick it off when it's done."} />
+      <PageTitle title={ui("homework", lang)} sub="Tick it off when it's done." />
       {!rows ? <Loading /> : (
         <>
           <div className="mb-3 flex rounded-full bg-paper-2 p-1 text-sm font-semibold">
@@ -64,7 +64,7 @@ export function PortalHomework() {
             <button onClick={() => setTab("done")} className={cx("flex-1 rounded-full py-2", tab === "done" ? "bg-white shadow-sm" : "text-ink-soft")}>Done · {done.length}</button>
           </div>
           <div className="space-y-2">
-            {(tab === "todo" ? todo : done).map((h) => <HomeworkRow key={h.id} h={h} lang={lang} onToggle={me?.role === "student" ? toggle : undefined} />)}
+            {(tab === "todo" ? todo : done).map((h) => <HomeworkRow key={h.id} h={h} lang={lang} onToggle={toggle} />)}
             {(tab === "todo" ? todo : done).length === 0 && <Empty>{tab === "todo" ? "Nothing pending. 🎉" : "Nothing marked done yet."}</Empty>}
           </div>
         </>

@@ -4,7 +4,7 @@ import { PageTitle, Shell } from "../../components/Shell";
 import { Card, ErrorNote } from "../../components/ui";
 import { VoiceButton } from "../../components/VoiceButton";
 import { postForm } from "../../lib/api";
-import { pick } from "../../lib/i18n";
+import { pick, ui } from "../../lib/i18n";
 import { useMe } from "../../lib/me";
 import type { GradeResult, ML } from "../../lib/types";
 import { GradeCard } from "./GradeCard";
@@ -40,7 +40,7 @@ export default function TeachAmma() {
 
   return (
     <Shell>
-      <PageTitle title={<span lang={lang}>{pick(T.title, lang)}</span>} sub={lang !== "en" ? "Teach today's lesson to your parent" : undefined} />
+      <PageTitle title={<span lang={lang}>{ui("tell_what_you_learnt", lang)}</span>} sub={<span lang={lang}>👩‍👧 {pick(T.title, lang)}</span>} />
       {!result && (
         <Card className="overflow-hidden">
           <div className="flex items-center gap-3 bg-leaf p-5 text-white">

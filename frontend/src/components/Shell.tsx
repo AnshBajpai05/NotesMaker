@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { onPending } from "../audio/offlineQueue";
 import { patch } from "../lib/api";
-import { LANG_LABEL, speakWithPhone, ui } from "../lib/i18n";
+import { classLang, LANG_LABEL, setTeacherClassLang, speakWithPhone, ui } from "../lib/i18n";
 import { useMe } from "../lib/me";
 import { Bell, Book, Calendar, Chart, Check, ClipboardList, Heart, Home, Mic, Power, School, Send, Sparkle, Trophy, Users, WifiOff, X } from "./icons";
 import { LanguagePicker } from "./LanguagePicker";
@@ -37,7 +37,7 @@ const FAMILY_NAV: Item[] = [
 const FAMILY_LABEL: Record<string, string> = { "/portal": "hello", "/portal/notes": "notes", "/portal/homework": "homework", "/portal/practice": "practice", "/portal/messages": "your_messages" };
 
 function navFor(role: string | undefined, isAdmin: boolean): Item[] {
-  if (role === "teacher" || role === "principal") return isAdmin ? [...TEACHER_NAV.slice(0, 4), ...ADMIN_NAV, ...TEACHER_NAV.slice(4)] : TEACHER_NAV;
+  if (role === "teacher" || role === "principal") return isAdmin ? [TEACHER_NAV[0], ...ADMIN_NAV, ...TEACHER_NAV.slice(1)] : TEACHER_NAV;
   if (role === "parent" || role === "student") return FAMILY_NAV;
   return [];
 }
@@ -45,6 +45,7 @@ function navFor(role: string | undefined, isAdmin: boolean): Item[] {
 export function Shell({ children, wide }: { children: ReactNode; wide?: boolean }) {
   const { me, refresh, logout } = useMe();
   const family = me?.role === "parent" || me?.role === "student";
+  if (me && !family) setTeacherClassLang(classLang(me.section?.lecture_langs)); // read by teacher screens below
   const nav = (me ? navFor(me.role, !!me.is_admin) : []).map((n) => (family && FAMILY_LABEL[n.to] && me
     ? { ...n, label: n.to === "/portal" ? "🏠" : ui(FAMILY_LABEL[n.to], me.lang) } : n));
   const navigate = useNavigate();
@@ -89,7 +90,8 @@ export function Shell({ children, wide }: { children: ReactNode; wide?: boolean 
       timer = window.setTimeout(() => {
         const text = (el.getAttribute("aria-label") || el.innerText || "").replace(/\s+/g, " ").trim();
         if (!text) return;
-        const lang = el.closest("[lang]")?.getAttribute("lang") || me.lang;
+        const own = el.closest("[lang]");
+        const lang = own && own !== document.documentElement ? own.getAttribute("lang") || me.lang : me.lang;
         speakWithPhone(text, lang);
         const stop = (ev: Event) => {
           ev.preventDefault();
@@ -103,12 +105,18 @@ export function Shell({ children, wide }: { children: ReactNode; wide?: boolean 
     const move = (e: PointerEvent) => {
       if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) cancel();
     };
+    // Android shows a link menu on long-press; families hear the label instead.
+    const noMenu = (e: Event) => {
+      if ((e.target as HTMLElement | null)?.closest("button, a")) e.preventDefault();
+    };
+    document.addEventListener("contextmenu", noMenu);
     document.addEventListener("pointerdown", down);
     document.addEventListener("pointerup", cancel);
     document.addEventListener("pointercancel", cancel);
     document.addEventListener("pointermove", move);
     return () => {
       cancel();
+      document.removeEventListener("contextmenu", noMenu);
       document.removeEventListener("pointerdown", down);
       document.removeEventListener("pointerup", cancel);
       document.removeEventListener("pointercancel", cancel);

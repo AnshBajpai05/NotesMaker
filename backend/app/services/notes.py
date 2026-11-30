@@ -150,6 +150,9 @@ def _ml_paths(obj: Any, path: tuple = ()) -> list[tuple[tuple, dict]]:
     return out
 
 
+_translate_failed: dict[tuple[str, str], float] = {}
+
+
 async def ensure_language(session: Session, note: Note, lang: str) -> Note:
     """Notes are written in the class languages + English at the bell; any other family language is
     translated the first time someone opens the note, then cached on the note."""
@@ -163,6 +166,10 @@ async def ensure_language(session: Session, note: Note, lang: str) -> Note:
         return note
     if active_provider() == "mock":
         return note  # offline: English fallback (the UI shows English for missing languages)
+    import time
+
+    if time.monotonic() - _translate_failed.get((note.id, lang), -1e9) < 600:
+        return note  # failed recently: don't make every page open wait on it again
     content = deepcopy(note.content)
     paths = _ml_paths(content)
     items = [{"key": str(i), "text": ml.get("en", "")} for i, (_, ml) in enumerate(paths) if ml.get("en")]
@@ -173,6 +180,7 @@ async def ensure_language(session: Session, note: Note, lang: str) -> Note:
                                                  "items": items}, TranslateOut, ["en"])
     except Exception:  # noqa: BLE001 - translation is best-effort; English stays available
         log.warning("translating note %s to %s failed", note.id, lang)
+        _translate_failed[(note.id, lang)] = time.monotonic()
         return note
     got = {i.key: i.text for i in out.items if i.text.strip()}
     for i, (_, ml) in enumerate(paths):

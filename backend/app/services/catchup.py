@@ -37,6 +37,18 @@ def absent_ids(session: Session, lecture_id: str) -> set[str]:
     return {a.student_id for a in rows if a.status == "absent"}
 
 
+def spoken_lang(note: Note, lang: str, template: str | None = None) -> str:
+    """The language a voice note can honestly be spoken in: the family's language when the notes (and the
+    message template, if any) exist in it, else English. Never a Bengali voice reading English text."""
+    from app.i18n import T
+
+    if lang not in (note.langs or []):
+        return "en"
+    if template and lang not in T[template]:
+        return "en"
+    return lang
+
+
 def _note_title(note: Note, lang: str) -> str:
     return pick(note.content.get("title"), lang)
 
@@ -58,6 +70,15 @@ async def run(lecture_id: str) -> dict[str, Any]:
         section = get_or_404(session, Section, lecture.section_id)
         students = section_students(session, section.id)
         absent = absent_ids(session, lecture_id)
+        # Absent children's families hear the catch-up in their own language: translate the notes into those
+        # languages first (needs an AI key; offline they fall back to English, and the voice speaks English).
+        # Every other family's language is translated the first time they open the notes.
+        from app.services.notes import ensure_language
+
+        absent_kids = [s for s in students if s.id in absent]
+        family_langs = {s.lang for s in absent_kids} | {p.lang for s in absent_kids for p in parents_of(session, s.id)}
+        for fl in sorted(x for x in family_langs if x and x not in (note.langs or []))[:3]:
+            note = await ensure_language(session, note, fl)
         ordered = sorted(students, key=lambda s: s.id not in absent)  # absent first
         total = len(students) + sum(len(parents_of(session, s.id)) for s in students)
         done = 0
@@ -68,7 +89,7 @@ async def run(lecture_id: str) -> dict[str, Any]:
                         {"done": done, "total": total, "elapsed_ms": int((time.perf_counter() - t0) * 1000)})
 
         # Voice summary: one TTS per language (the same for every student who uses it).
-        langs = sorted({s.lang for s in students} | {"en"})
+        langs = sorted({spoken_lang(note, s.lang) for s in students} | {"en"})
         summaries = dict(zip(langs, await asyncio.gather(
             *(synthesize(pick(note.content.get("voice_summary_script"), lang), lang) for lang in langs)), strict=True))
 
@@ -82,10 +103,11 @@ async def run(lecture_id: str) -> dict[str, Any]:
             deliver(session, s, "notes", lang=s.lang, lecture_id=lecture_id, ref_id=note.id, commit=False,
                     title={lang: t(title_key, lang, title=_note_title(note, lang)) for lang in (s.lang, "en")},
                     text=pick(note.content.get("title"), s.lang), meta={"absent": is_absent})
-            vs = summaries.get(s.lang) or summaries["en"]
-            deliver(session, s, "voice_summary", lang=s.lang, lecture_id=lecture_id, ref_id=note.id, commit=False,
+            sl = spoken_lang(note, s.lang)
+            vs = summaries.get(sl) or summaries["en"]
+            deliver(session, s, "voice_summary", lang=sl, lecture_id=lecture_id, ref_id=note.id, commit=False,
                     title={lang: t("title_voice_summary", lang) for lang in (s.lang, "en")},
-                    text=pick(note.content.get("voice_summary_script"), s.lang), audio_url=vs.url,
+                    text=pick(note.content.get("voice_summary_script"), sl), audio_url=vs.url,
                     tts_provider=vs.provider, meta={"absent": is_absent})
             if is_absent and hw.get("present"):
                 deliver(session, s, "homework", lang=s.lang, lecture_id=lecture_id, commit=False,
@@ -107,11 +129,12 @@ async def run(lecture_id: str) -> dict[str, Any]:
 
         async def one(parent: User, child: User):
             async with sem:
-                text = _parent_line(note, parent.lang, local_name(child, parent.lang))
-                return parent, child, text, await synthesize(text, parent.lang)
+                pl = spoken_lang(note, parent.lang)
+                text = _parent_line(note, pl, local_name(child, pl))
+                return parent, child, text, await synthesize(text, pl), pl
 
-        for parent, child, text, tts in await asyncio.gather(*(one(p, s) for p, s in present_parents)):
-            deliver(session, parent, "parent_daily", lang=parent.lang, lecture_id=lecture_id, ref_id=note.id,
+        for parent, child, text, tts, pl in await asyncio.gather(*(one(p, s) for p, s in present_parents)):
+            deliver(session, parent, "parent_daily", lang=pl, lecture_id=lecture_id, ref_id=note.id,
                     commit=False, title={lang: t("title_parent_daily", lang, child=local_name(child, lang))
                                          for lang in (parent.lang, "en")},
                     text=text, audio_url=tts.url, tts_provider=tts.provider, meta={"child_id": child.id})
@@ -130,11 +153,12 @@ async def run(lecture_id: str) -> dict[str, Any]:
 
 async def _notify_parents(session: Session, child: User, note: Note, lecture_id: str, absent: bool) -> None:
     for parent in parents_of(session, child.id):
-        name = local_name(child, parent.lang)
-        summary = _parent_line(note, parent.lang, name)
-        text = t("absence_alert", parent.lang, child=name, summary=summary) if absent else summary
-        tts = await synthesize(text, parent.lang)
-        deliver(session, parent, "absence_alert" if absent else "parent_daily", lang=parent.lang, lecture_id=lecture_id,
+        pl = spoken_lang(note, parent.lang, template="absence_alert" if absent else None)
+        name = local_name(child, pl)
+        summary = _parent_line(note, pl, name)
+        text = t("absence_alert", pl, child=name, summary=summary) if absent else summary
+        tts = await synthesize(text, pl)
+        deliver(session, parent, "absence_alert" if absent else "parent_daily", lang=pl, lecture_id=lecture_id,
                 ref_id=note.id, title={lang: t("title_absence_alert", lang, child=local_name(child, lang))
                                        for lang in (parent.lang, "en")},
                 text=text, audio_url=tts.url, tts_provider=tts.provider, meta={"child_id": child.id})

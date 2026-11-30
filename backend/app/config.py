@@ -60,7 +60,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./data/notesmate.db"
     audio_dir: str = "./data/audio"
     audio_retention_hours: float = 0  # raw audio (lecture WAVs + every student/parent voice)
-    # The teacher's lecture is kept as compressed Opus for "Play this part" and doubts on the recording.
+    # The teacher's lecture is kept as compressed AAC for "Play this part" and doubts on the recording.
     lecture_audio_retention_days: float = 30
     demo_mode: bool = True
     frontend_origin: str = "http://localhost:5173"

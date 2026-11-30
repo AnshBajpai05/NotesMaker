@@ -6,7 +6,7 @@ import { PageTitle, Shell } from "../../components/Shell";
 import { Badge, Button, Card, cx, ErrorNote, SectionTitle } from "../../components/ui";
 import { VoiceButton } from "../../components/VoiceButton";
 import { get, post, postForm } from "../../lib/api";
-import { pick } from "../../lib/i18n";
+import { pick, teacherClassLang } from "../../lib/i18n";
 import { useMe } from "../../lib/me";
 import { useSSE } from "../../lib/sse";
 import type { QuizView, TranscribeMeta } from "../../lib/types";
@@ -78,7 +78,7 @@ export default function QuizMaker() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-lg font-extrabold">{pick(quiz.title, "en")}</h2>
-                <div className="text-sm text-ink-soft" lang="ta">{pick(quiz.title, "ta")}</div>
+                <div className="text-sm text-ink-soft" lang={teacherClassLang()}>{pick(quiz.title, teacherClassLang())}</div>
               </div>
               {quiz.status === "assigned" ? <Badge tone="leaf">Assigned · {quiz.attempts_count} done</Badge> : <Badge tone="marigold">Preview</Badge>}
             </div>
@@ -90,11 +90,11 @@ export default function QuizMaker() {
                     <Badge tone={q.difficulty === "hard" ? "coral" : q.difficulty === "medium" ? "marigold" : "leaf"}>{q.difficulty}</Badge>
                   </div>
                   <p className="mt-2 font-semibold">{pick(q.prompt, "en")}</p>
-                  <p className="text-[14px] text-ink-soft" lang="ta">{pick(q.prompt, "ta")}</p>
+                  <p className="text-[14px] text-ink-soft" lang={teacherClassLang()}>{pick(q.prompt, teacherClassLang())}</p>
                   <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
                     {q.options.map((o, oi) => (
                       <div key={oi} className={cx("rounded-lg px-3 py-1.5 text-sm", oi === q.answer_index ? "bg-leaf-soft font-bold text-leaf" : "bg-paper-2")}>
-                        {oi === q.answer_index && <Check size={13} className="mr-1 inline" />}{pick(o, "en")} <span className="opacity-70" lang="ta">· {pick(o, "ta")}</span>
+                        {oi === q.answer_index && <Check size={13} className="mr-1 inline" />}{pick(o, "en")} <span className="opacity-70" lang={teacherClassLang()}>· {pick(o, teacherClassLang())}</span>
                       </div>
                     ))}
                   </div>

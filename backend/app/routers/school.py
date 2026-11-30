@@ -206,7 +206,10 @@ async def create_homework(body: NewHomework, user: User = Depends(current_user),
     from app.services import homework as hw_service
 
     _ensure_section(session, user, body.section_id)
-    hw = {"text": {"en": body.text, "ta": body.text}, "exercise": "", "questions": "", "due": body.due_date or ""}
+    sec = session.get(Section, body.section_id)
+    # Typed homework is in whatever language the teacher typed; show it as-is in every class language.
+    hw = {"text": {lang: body.text for lang in dict.fromkeys([*((sec.lecture_langs if sec else None) or []), "en"])},
+          "exercise": "", "questions": "", "due": body.due_date or ""}
     sent = await hw_service.send(session, body.section_id, hw, None, subject=body.subject, teacher=user,
                                  due_date=body.due_date, source="form")
     return sent

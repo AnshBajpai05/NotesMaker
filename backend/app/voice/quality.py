@@ -5,13 +5,23 @@ from __future__ import annotations
 import re
 
 TAMIL_RE = re.compile(r"[஀-௿]")
-SCRIPT_RANGES = {
-    "ta": r"[஀-௿]",
-    "hi": r"[ऀ-ॿ]",
-    "te": r"[ఀ-౿]",
-    "kn": r"[ಀ-೿]",
-    "ml": r"[ഀ-ൿ]",
+# Unicode block per script, for every language in the registry (app/langs.py).
+_SCRIPT_BLOCK = {
+    "Tamil": r"[\u0B80-\u0BFF]", "Devanagari": r"[\u0900-\u097F]", "Telugu": r"[\u0C00-\u0C7F]",
+    "Kannada": r"[\u0C80-\u0CFF]", "Malayalam": r"[\u0D00-\u0D7F]", "Bengali": r"[\u0980-\u09FF]",
+    "Gujarati": r"[\u0A80-\u0AFF]", "Gurmukhi": r"[\u0A00-\u0A7F]", "Oriya": r"[\u0B00-\u0B7F]",
+    "Arabic": r"[\u0600-\u06FF\u0750-\u077F]", "Ol Chiki": r"[\u1C50-\u1C7F]",
+    "Meetei Mayek": r"[\uABC0-\uABFF\u0980-\u09FF]",  # Manipuri is also written in Bengali script
 }
+
+
+def _script_ranges() -> dict[str, str]:
+    from app import langs
+
+    return {lang.code: _SCRIPT_BLOCK[lang.script] for lang in langs.LANGS if lang.script in _SCRIPT_BLOCK}
+
+
+SCRIPT_RANGES = _script_ranges()
 WORD_RE = re.compile(r"[A-Za-z]+")
 
 # Small common-English + classroom vocabulary for the gibberish guard.

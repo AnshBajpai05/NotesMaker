@@ -5,7 +5,7 @@ import { PageTitle, Shell } from "../../components/Shell";
 import { Badge, Button, Card, cx, Empty, ErrorNote, SectionTitle, Spinner } from "../../components/ui";
 import { VoiceButton } from "../../components/VoiceButton";
 import { get, post, postForm, put } from "../../lib/api";
-import { pick, timeAgo } from "../../lib/i18n";
+import { pick, teacherClassLang, timeAgo } from "../../lib/i18n";
 import type { Lecture, ML } from "../../lib/types";
 import { fmtDate, SubjectChip } from "../portal/bits";
 import { StatusBadge } from "./TeacherHome";
@@ -51,7 +51,7 @@ export function NotesLibrary() {
                 <div className="w-20 shrink-0 text-xs font-bold text-ink-soft">{fmtDate(l.date ?? l.started_at.slice(0, 10))}</div>
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-bold">{l.chapter ? pick(l.chapter.title, "en") : l.subject}</div>
-                  <div className="truncate text-xs text-ink-soft" lang="ta">Class {l.section?.name} · {l.chapter ? pick(l.chapter.title, "ta") : ""}</div>
+                  <div className="truncate text-xs text-ink-soft" lang={teacherClassLang()}>Class {l.section?.name} · {l.chapter ? pick(l.chapter.title, teacherClassLang()) : ""}</div>
                 </div>
                 <StatusBadge status={l.status} />
                 <ChevronRight className="text-ink-soft" />

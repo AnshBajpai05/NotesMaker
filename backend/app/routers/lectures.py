@@ -139,7 +139,7 @@ async def segment_audio(lecture_id: str, seq: int, user: User = Depends(current_
     seg = session.exec(select(TranscriptSegment).where(TranscriptSegment.lecture_id == lecture_id,
                                                        TranscriptSegment.seq == seq)).first()
     if seg and seg.replay_path and Path(seg.replay_path).exists():
-        return FileResponse(seg.replay_path, media_type="audio/ogg")
+        return FileResponse(seg.replay_path, media_type="audio/mp4")
     if not seg or not seg.audio_path or not Path(seg.audio_path).exists():
         raise HTTPException(404, "Audio was deleted after transcription (privacy setting)")
     return FileResponse(seg.audio_path, media_type="audio/wav")

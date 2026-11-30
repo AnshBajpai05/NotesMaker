@@ -4,7 +4,7 @@ import { AudioPlayer } from "../../components/AudioPlayer";
 import { BilingualNote } from "../../components/BilingualNote";
 import { ChevronLeft, Download, Share } from "../../components/icons";
 import { Shell } from "../../components/Shell";
-import { Button, Card, ErrorNote, Spinner } from "../../components/ui";
+import { Button, Card, ErrorNote, Spinner, useToast } from "../../components/ui";
 import { VoiceButton } from "../../components/VoiceButton";
 import { authQuery, get, post, postForm } from "../../lib/api";
 import { clock, pick, ui } from "../../lib/i18n";
@@ -22,6 +22,7 @@ export default function NotePage() {
   const lang = me?.role === "parent" ? (me.child?.lang ?? me.lang ?? "en") : (me?.lang ?? "en");
   const family = me?.role === "parent" || me?.role === "student";
   const [doubtFor, setDoubtFor] = useState<NotePoint | null>(null);
+  const toast = useToast();
 
   const load = useCallback(() => get<NoteView>(`/api/notes/${noteId}`).then(setNote).catch((e) => setErr(e.message)), [noteId]);
   useEffect(() => void load(), [load]);
@@ -33,8 +34,9 @@ export default function NotePage() {
 
   useEffect(() => {
     if (!note) return;
-    const text = pick(note.content.voice_summary_script, lang);
-    post<{ url: string | null }>("/api/tts", { text, lang }).then((r) => setSummaryUrl(r.url)).catch(() => setSummaryUrl(null));
+    const l = note.langs.includes(lang) ? lang : "en"; // never ask a Bengali voice to read English
+    const text = pick(note.content.voice_summary_script, l);
+    post<{ url: string | null }>("/api/tts", { text, lang: l }).then((r) => setSummaryUrl(r.url)).catch(() => setSummaryUrl(null));
   }, [note, lang]);
 
   async function resolve(id: string) {
@@ -46,7 +48,10 @@ export default function NotePage() {
     if (!note || p.source_start_ms === null) return;
     try {
       const m = await get<{ available: boolean; url?: string; start_s?: number; next?: string[] }>(`/api/lectures/${note.lecture_id}/moment?ms=${p.source_start_ms}`);
-      if (!m.available || !m.url) return;
+      if (!m.available || !m.url) {
+        toast({ title: "🔇 The recording of this class isn't available", tone: "ink" });
+        return;
+      }
       // Play from this moment, then carry on into the next recorded parts.
       const queue = [`${m.url}?${authQuery()}#t=${Math.floor(m.start_s ?? 0)}`, ...(m.next ?? []).map((u) => `${u}?${authQuery()}`)];
       const playNext = () => {
@@ -73,6 +78,7 @@ export default function NotePage() {
   if (err) return <Shell><ErrorNote>{err}</ErrorNote></Shell>;
   if (!note) return <Shell><div className="grid place-items-center py-20"><Spinner /></div></Shell>;
   const unresolved = note.revise_items.filter((r) => !r.resolved_at).length;
+  const docLang = note.langs.includes(lang) ? lang : "en"; // not yet translated: show English, left to right
 
   return (
     <Shell>
@@ -82,12 +88,12 @@ export default function NotePage() {
           <div className="text-xs font-bold uppercase tracking-widest text-ink-soft">
             {note.content.chapter ? pick(note.content.chapter.title, "en") : ""}{note.content.chapter?.textbook_pages ? ` · pages ${note.content.chapter.textbook_pages}` : ""}
           </div>
-          <h1 className="mt-1 text-2xl font-extrabold" lang={lang}>{pick(note.content.title, lang)}</h1>
-          <div className="text-[15px] text-ink-soft">{lang !== "en" && pick(note.content.title, "en")}</div>
+          <h1 className="mt-1 text-2xl font-extrabold" lang={docLang}>{pick(note.content.title, docLang)}</h1>
+          <div className="text-[15px] text-ink-soft">{docLang !== "en" && pick(note.content.title, "en")}</div>
           <div className="mt-1 text-xs text-ink-soft">{note.teacher ? `${note.teacher.first_name} ${note.teacher.last_name}` : ""} · {clock(note.lecture.started_at)} · {new Date(note.lecture.started_at).toLocaleDateString()}</div>
-          {unresolved > 0 && <div className="mt-2 inline-block rounded-full bg-marigold-soft px-3 py-1 text-xs font-bold text-[#9a5b00]">{unresolved} "Revise this" box{unresolved > 1 ? "es" : ""} added just for you</div>}
+          {unresolved > 0 && <div className="mt-2 inline-block rounded-full bg-marigold-soft px-3 py-1 text-xs font-bold text-[#9a5b00]" lang={lang}>✨ {unresolved} · {ui("revise_this", lang)}</div>}
           {summaryUrl !== undefined && (
-            <AudioPlayer className="no-print mt-4" url={summaryUrl} text={pick(note.content.voice_summary_script, lang)} lang={lang} label="2-minute voice summary" />
+            <AudioPlayer className="no-print mt-4" url={summaryUrl} text={pick(note.content.voice_summary_script, docLang)} lang={docLang} label="🔊 2 min" />
           )}
           <div className="no-print mt-4 flex gap-2">
             <Button variant="secondary" size="sm" onClick={share}><Share size={15} /> WhatsApp</Button>

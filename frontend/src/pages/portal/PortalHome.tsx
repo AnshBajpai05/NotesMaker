@@ -69,7 +69,8 @@ export default function PortalHome() {
   const focusSlot = useRef<HTMLDivElement | null>(null);
   const parent = me?.role === "parent";
   const lang = me?.lang ?? "ta";
-  const load = useCallback(() => get<Home>("/api/portal/home").then(setHome), []);
+  // reload when the family switches child (a new login for the same phone)
+  const load = useCallback(() => get<Home>("/api/portal/home").then(setHome), [me?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => void load(), [load]);
   useSSE([me ? `user:${me.id}` : null, me?.child ? `user:${me.child.id}` : null, me?.section ? `section:${me.section.id}` : null], {
     delivery: (d: Delivery) => {

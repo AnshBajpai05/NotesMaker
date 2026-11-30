@@ -207,7 +207,7 @@ answers at once in the child's language as a Revise box, and re-clusters for the
 (`GET /api/teacher/doubts`, anonymous). The legacy in-class endpoint stays for old clients and tests.
 
 ### D30 · Keep the teacher's lecture (compressed) for "Play this part"
-**Decision:** after a segment is transcribed, a 20 kbps mono Opus copy is kept for
+**Decision:** after a segment is transcribed, a 32 kbps mono AAC (.m4a, plays on Android and iPhone) copy is kept for
 `LECTURE_AUDIO_RETENTION_DAYS` (default 30); the raw WAV is still deleted when `AUDIO_RETENTION_HOURS=0`,
 and students' and parents' voices are never kept. `GET /api/lectures/{id}/moment?ms=` finds the segment.
 
@@ -219,7 +219,7 @@ most one "must select" language per request; Sarvam `saaras:v4` is first for eve
 languages Whisper knows. TTS follows `tts_fallback` links (e.g. Konkani → Marathi voice) and never reads
 Indian text with an English voice; with no server voice, the phone's own voice in the right language.
 Notes are written in the class languages + English at the bell and translated into any other family
-language the first time it's opened (`notes.ensure_language`, cached on the note; needs a real LLM).
+language the first time it's opened (`notes.ensure_language`, cached on the note; needs a real LLM). Absent children's family languages are translated before their catch-up voice notes go out.
 UI copy for the family app is drafted in 14 languages (`frontend/src/lib/locales.ts`); others fall back to
 English text. **To check before a pilot:** native-speaker review of the copy; run `wispr_smoke.py` when a key
 arrives and update `wispr` per language; verify Edge voices with `edge-tts --list-voices`.
@@ -227,7 +227,7 @@ arrives and update `wispr` per language; verify Edge voices with `edge-tts --lis
 ### D32 · Mic setup instead of holding the phone
 **Decision:** a one-time "How will you record?" screen (clip-on mic recommended, Bluetooth, smart board,
 phone on table), a remembered mic choice that prefers a plugged-in mic, a 5-second mic check, and a calm
-"we can barely hear you" banner after 20 s of low level while recording.
+"we can barely hear you" banner after 40 s of low level while recording.
 
 ### D33 · Wispr API skipped for the hackathon submission
 No API key was granted in time. The Wispr adapter and its tests stay; the live demo runs on Sarvam. The README

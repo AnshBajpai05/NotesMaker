@@ -67,3 +67,6 @@ body {
   .no-print { display: none !important; }
   body { background: #fff; }
 }
+
+/* Long-press on buttons and links reads them aloud (family app): no iOS callout or text selection. */
+button, a { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

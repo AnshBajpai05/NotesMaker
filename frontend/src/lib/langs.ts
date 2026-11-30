@@ -112,7 +112,7 @@ export const LANGS: LangInfo[] = [
   "script": "Arabic",
   "rtl": true,
   "browser_tts": "ur-IN",
-  "tts_fallback": "hi",
+  "tts_fallback": null,
   "tier": 1,
   "mix": null
  },
@@ -123,7 +123,7 @@ export const LANGS: LangInfo[] = [
   "script": "Gurmukhi",
   "rtl": false,
   "browser_tts": "pa-IN",
-  "tts_fallback": "hi",
+  "tts_fallback": null,
   "tier": 1,
   "mix": null
  },
@@ -134,7 +134,7 @@ export const LANGS: LangInfo[] = [
   "script": "Oriya",
   "rtl": false,
   "browser_tts": "or-IN",
-  "tts_fallback": "bn",
+  "tts_fallback": null,
   "tier": 1,
   "mix": null
  },
@@ -244,7 +244,7 @@ export const LANGS: LangInfo[] = [
   "script": "Meetei Mayek",
   "rtl": false,
   "browser_tts": null,
-  "tts_fallback": "bn",
+  "tts_fallback": null,
   "tier": 3,
   "mix": null
  },

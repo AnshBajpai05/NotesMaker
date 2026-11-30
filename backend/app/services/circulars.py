@@ -17,8 +17,17 @@ from app.tts.service import synthesize
 
 
 def school_parents(session: Session, school_id: str) -> list[User]:
+    """One recipient per family phone: a family with two children gets the circular once."""
     students = {s.id for s in session.exec(select(User).where(User.role == "student", User.school_id == school_id))}
-    return [p for p in session.exec(select(User).where(User.role == "parent")) if p.child_id in students]
+    out: list[User] = []
+    phones: set[str] = set()
+    for p in session.exec(select(User).where(User.role == "parent")):
+        if p.child_id not in students or (p.phone and p.phone in phones):
+            continue
+        if p.phone:
+            phones.add(p.phone)
+        out.append(p)
+    return out
 
 
 async def create(session: Session, author: User, transcript: str) -> dict[str, Any]:

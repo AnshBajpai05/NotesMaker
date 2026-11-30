@@ -30,7 +30,7 @@ class Lang:
     sarvam_tts: str | None = None
     edge_voice: str | None = None
     browser_tts: str | None = None  # BCP-47 tag for the phone's speechSynthesis
-    tts_fallback: str | None = None  # language whose voice can read this one aloud
+    tts_fallback: str | None = None  # a language in the SAME script whose voice can read this one aloud
     tier: int = 1  # 1 full support · 2 good · 3 beta (low-resource)
     mix_name: str | None = None  # name of the code-mixed-with-English mode, if common
 
@@ -55,11 +55,11 @@ LANGS: list[Lang] = [
     Lang("ml", "Malayalam", "മലയാളം", "Malayalam", sarvam_stt="ml-IN", sarvam_tts="ml-IN",
          edge_voice="ml-IN-SobhanaNeural", browser_tts="ml-IN"),
     Lang("ur", "Urdu", "اردو", "Arabic", rtl=True, wispr="explicit", sarvam_stt="ur-IN",
-         edge_voice="ur-IN-GulNeural", browser_tts="ur-IN", tts_fallback="hi"),
+         edge_voice="ur-IN-GulNeural", browser_tts="ur-IN"),
     Lang("pa", "Punjabi", "ਪੰਜਾਬੀ", "Gurmukhi", sarvam_stt="pa-IN", sarvam_tts="pa-IN",
-         browser_tts="pa-IN", tts_fallback="hi"),
+         browser_tts="pa-IN"),
     Lang("or", "Odia", "ଓଡ଼ିଆ", "Oriya", sarvam_stt="od-IN", sarvam_tts="od-IN",
-         browser_tts="or-IN", tts_fallback="bn"),
+         browser_tts="or-IN"),
     Lang("as", "Assamese", "অসমীয়া", "Bengali", sarvam_stt="as-IN", browser_tts="as-IN",
          tts_fallback="bn", tier=2),
     Lang("ne", "Nepali", "नेपाली", "Devanagari", sarvam_stt="ne-IN", browser_tts="ne-NP",
@@ -71,8 +71,7 @@ LANGS: list[Lang] = [
     Lang("brx", "Bodo", "बड़ो", "Devanagari", sarvam_stt="brx-IN", tts_fallback="hi", tier=3),
     Lang("ks", "Kashmiri", "کٲشُر", "Arabic", rtl=True, sarvam_stt="ks-IN", tts_fallback="ur", tier=3),
     Lang("sd", "Sindhi", "سنڌي", "Arabic", rtl=True, sarvam_stt="sd-IN", tts_fallback="ur", tier=3),
-    Lang("mni", "Manipuri (Meitei)", "ꯃꯤꯇꯩꯂꯣꯟ", "Meetei Mayek", sarvam_stt="mni-IN",
-         tts_fallback="bn", tier=3),
+    Lang("mni", "Manipuri (Meitei)", "ꯃꯤꯇꯩꯂꯣꯟ", "Meetei Mayek", sarvam_stt="mni-IN", tier=3),
     Lang("sat", "Santali", "ᱥᱟᱱᱛᱟᱲᱤ", "Ol Chiki", sarvam_stt="sat-IN", tier=3),
 ]
 

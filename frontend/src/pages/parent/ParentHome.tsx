@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { AudioPlayer } from "../../components/AudioPlayer";
 import { Book, Check } from "../../components/icons";
 import { Shell } from "../../components/Shell";
@@ -25,7 +25,7 @@ export default function ParentHome() {
   const [busy, setBusy] = useState(false);
   const [asked, setAsked] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const load = useCallback(() => me && get<Inbox>(`/api/parents/${me.id}/inbox`).then(setData), [me]);
+  const load = useCallback(() => me?.role === "parent" && get<Inbox>(`/api/parents/${me.id}/inbox`).then(setData), [me]);
   useEffect(() => void load(), [load]);
   useSSE([me ? `user:${me.id}` : null], {
     delivery: (d: Delivery) => {
@@ -52,6 +52,7 @@ export default function ParentHome() {
     void load();
   }
 
+  if (me && me.role !== "parent") return <Navigate to="/portal" replace />;
   if (!data) return <Shell><div className="grid place-items-center py-20"><Spinner /></div></Shell>;
   const notesLink = data.inbox.find((d) => d.ref_id && ["absence_alert", "parent_daily"].includes(d.kind));
 

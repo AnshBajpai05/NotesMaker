@@ -145,7 +145,7 @@ filter · role-based access on the server. Details in [docs/privacy.md](docs/pri
 
 ## Tests
 ```bash
-cd backend && uv run pytest        # 62 tests: context recipes, audio, quality checks, provider fallback,
+cd backend && uv run pytest        # 65 tests: context recipes, audio, quality checks, provider fallback,
                                    # 413 split, Wispr request shape, LLM schema/retry, full flows
 ```
 
