@@ -38,6 +38,29 @@ async def otp_token(client, phone: str, pick: str):
     return {"Authorization": f"Bearer {r.json()['token']}"}, prof
 
 
+async def test_demo_keyword_login(client, monkeypatch):
+    demo = (await client.get("/api/auth/demo-accounts")).json()
+    assert {"rahul", "kavya", "lakshmi"} <= {q["keyword"] for q in demo["quick"]}
+    for kw, role, name in [("Rahul", "parent", "Sunita"), ("lakshmi", "teacher", "Lakshmi"), ("t101", "teacher", "Lakshmi"),
+                           ("principal", "principal", None)]:
+        r = await client.post("/api/auth/demo-login", json={"keyword": kw})
+        assert r.status_code == 200, r.text
+        me = (await client.get("/api/me", headers={"Authorization": f"Bearer {r.json()['token']}"})).json()
+        assert me["role"] == role and (name is None or me["first_name"] == name)
+    assert (await client.post("/api/auth/demo-login", json={"keyword": "nobody"})).status_code == 404
+    monkeypatch.setenv("DEMO_QUICK_LOGIN", "false")
+    from app.config import reset_settings_cache
+
+    reset_settings_cache()
+    try:
+        assert (await client.post("/api/auth/demo-login", json={"keyword": "rahul"})).status_code == 404
+        assert (await client.get("/api/auth/demo-accounts")).json()["quick"] == []
+        assert (await client.post("/api/auth/otp/request", json={"phone": "9840011006"})).status_code == 200  # OTP unchanged
+    finally:
+        monkeypatch.undo()
+        reset_settings_cache()
+
+
 async def test_logins(client):
     bad = await client.post("/api/auth/staff", json={"staff_id": "T101", "password": "nope"})
     assert bad.status_code == 401

@@ -238,3 +238,10 @@ The demo clock moves the bell so a period can start "now", but cards used to sho
 at 11:15 read "19:30"). `slot_dict` now returns the timetable's own start/end; the countdown and auto-stop still use
 the shifted absolute times. Also brought over from main: the near-silence guard (D27 on main) and the demo-clock
 endpoint. Found while recording the demo film.
+
+### D35 · Temporary keyword login for judges (no OTP)
+Judges should not wait for an OTP, even a demo one. The login page shows a "Demo shortcuts · no OTP" panel: type or
+tap a keyword (`rahul`, `kavya`, `arjun` for families; a staff first name such as `lakshmi`, or `teacher` /
+`principal`) and `POST /api/auth/demo-login` issues the same session that OTP or password login would. It only works
+while `DEMO_MODE` and `DEMO_QUICK_LOGIN` are both true (default on for the hackathon). `DEMO_QUICK_LOGIN=false`
+removes the panel and the endpoint returns 404. The OTP and staff-password logins are unchanged.

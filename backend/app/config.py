@@ -63,6 +63,9 @@ class Settings(BaseSettings):
     # The teacher's lecture is kept as compressed AAC for "Play this part" and doubts on the recording.
     lecture_audio_retention_days: float = 30
     demo_mode: bool = True
+    # Temporary, for judges: one-tap / keyword login on the login page ("rahul", "lakshmi"...) without OTP.
+    # Only works while DEMO_MODE is also on. Set DEMO_QUICK_LOGIN=false to switch it off; OTP is unchanged.
+    demo_quick_login: bool = True
     frontend_origin: str = "http://localhost:5173"
     frontend_dist: str = "../frontend/dist"
     mock_latency_min_ms: int = 300

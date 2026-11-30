@@ -5,7 +5,8 @@ import { Button, cx, ErrorNote, Spinner } from "../components/ui";
 import { get, post } from "../lib/api";
 import { homePath, useMe } from "../lib/me";
 
-type DemoAccounts = { staff: { staff_id: string; name: string; role: string; subjects: string[] }[]; password: string; families: { phone: string; student: string; parent: string }[] };
+type QuickAccount = { keyword: string; role: string; label: string; lang: string };
+type DemoAccounts = { staff: { staff_id: string; name: string; role: string; subjects: string[] }[]; password: string; families: { phone: string; student: string; parent: string }[]; quick?: QuickAccount[] };
 
 export default function Login() {
   const { me, loading, loginWithToken, config } = useMe();
@@ -60,11 +61,59 @@ export default function Login() {
             {tab === "family" ? <FamilyLogin onDone={done} demo={demo} /> : <StaffLogin onDone={done} demo={demo} />}
           </div>
 
+          {demo?.quick && demo.quick.length > 0 && <QuickLogin accounts={demo.quick} onDone={done} />}
+
           {config?.demo_mode && (
             <a href="/demo" className="mt-4 flex items-center justify-center gap-1 text-xs font-semibold text-ink-soft hover:text-ink"><Sparkle size={12} /> Demo controller</a>
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Temporary judge shortcut (server: DEMO_MODE + DEMO_QUICK_LOGIN): log in by keyword, no OTP or password. */
+function QuickLogin({ accounts, onDone }: { accounts: QuickAccount[]; onDone: (t: string) => Promise<void> }) {
+  const [keyword, setKeyword] = useState("");
+  const [busy, setBusy] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  async function go(k = keyword) {
+    if (!k.trim()) return;
+    setBusy(k);
+    setErr(null);
+    try {
+      const r = await post<{ token: string }>("/api/auth/demo-login", { keyword: k });
+      await onDone(r.token);
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  }
+  const families = accounts.filter((a) => a.role === "family");
+  const staff = accounts.filter((a) => a.role !== "family");
+  const chip = (a: QuickAccount) => (
+    <button type="button" key={a.keyword} onClick={() => void go(a.keyword)} disabled={!!busy}
+      className="flex w-full items-center gap-2 rounded-xl bg-white px-3 py-2.5 text-left ring-1 ring-marigold/40 transition hover:ring-marigold active:scale-[0.99] disabled:opacity-60">
+      <code className="shrink-0 rounded-lg bg-ink px-2 py-1 text-xs font-bold text-marigold">{a.keyword}</code>
+      <span className="min-w-0 flex-1 truncate text-xs font-semibold text-ink-soft">{a.label}</span>
+      {busy === a.keyword && <Spinner className="size-4" />}
+    </button>
+  );
+  return (
+    <div className="mt-4 rounded-3xl border-2 border-dashed border-marigold bg-marigold-soft/60 p-4">
+      <div className="flex items-center gap-2 text-sm font-extrabold"><Sparkle size={15} /> Demo shortcuts · no OTP</div>
+      <p className="mt-0.5 text-xs text-ink-soft">Temporary, for judges. Type a keyword or tap one. OTP login above still works.</p>
+      <form onSubmit={(e) => { e.preventDefault(); void go(); }} className="mt-3 flex gap-2">
+        <input value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="rahul, kavya, lakshmi…" autoCapitalize="none" autoComplete="off"
+          className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-3 text-[16px] focus:border-ink-2 focus:outline-none" />
+        <Button type="submit" busy={busy === keyword && !!keyword} disabled={!keyword.trim()}>Go</Button>
+      </form>
+      {err && <div className="mt-2"><ErrorNote>{err}</ErrorNote></div>}
+      <div className="mt-3 text-[11px] font-bold uppercase tracking-wider text-ink-soft">Families (child + parent, one login)</div>
+      <div className="mt-1.5 space-y-1.5">{families.map(chip)}</div>
+      <div className="mt-3 text-[11px] font-bold uppercase tracking-wider text-ink-soft">Teachers + principal</div>
+      <div className="mt-1.5 space-y-1.5">{staff.map(chip)}</div>
     </div>
   );
 }

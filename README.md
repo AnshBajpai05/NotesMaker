@@ -28,6 +28,11 @@ Three roles: **Teacher**, **Principal** (a teacher with admin rights: same app +
 | Teacher Lakshmi (Maths) | Teacher tab: ID **T101**, password **demo123** (T102–T105: Science, English, Tamil, Social; **P001** principal) |
 | Kavya's family | Family tab: **98400 11001** → OTP (shown on screen as a demo SMS) → straight in |
 | Arjun's family (Arjun is absent today) | **98400 11002** |
+| Rahul's family (mother reads Hindi) | **98400 11006** |
+
+**Fastest (judges):** the login page has a **Demo shortcuts · no OTP** panel. Type or tap a keyword: `rahul`,
+`kavya`, `arjun` (families), `lakshmi` (Maths teacher, class 8B), `principal`. This is a temporary demo
+switch (`DEMO_QUICK_LOGIN`, needs `DEMO_MODE`); OTP and password login work as before.
 
 In DEMO_MODE, resetting the demo (`/demo` → Reset) shifts today's bell schedule so **8B Maths is the live period right now**.
 

@@ -9,6 +9,8 @@ services:
     envVars:
       - key: DEMO_MODE
         value: "true"
+      - key: DEMO_QUICK_LOGIN  # judge shortcut: keyword login without OTP; set "false" to remove it
+        value: "true"
       - key: STT_PROVIDER_CHAIN_DEFAULT
         value: auto
       - key: LLM_PROVIDER

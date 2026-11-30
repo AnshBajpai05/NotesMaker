@@ -164,9 +164,64 @@ async def logout(request: Request, session: Session = Depends(get_session), user
     return {"ok": True, "user_id": user.id}
 
 
+QUICK_FAMILIES = ("rahul", "kavya", "arjun")
+QUICK_ALIASES = {"teacher": "T101", "principal": "P001"}
+
+
+def _quick_enabled() -> bool:
+    s = get_settings()
+    return s.demo_mode and s.demo_quick_login
+
+
+def _student_parent(session: Session, first_name: str) -> tuple[User | None, User | None]:
+    s = session.exec(select(User).where(User.role == "student", User.first_name.ilike(first_name))).first()  # type: ignore[attr-defined]
+    p = session.exec(select(User).where(User.role == "parent", User.child_id == s.id)).first() if s else None
+    return s, p
+
+
+def _quick_accounts(session: Session) -> list[dict]:
+    out = []
+    for name in QUICK_FAMILIES:
+        s, p = _student_parent(session, name)
+        if s and p:
+            out.append({"keyword": name, "role": "family", "label": f"{s.first_name}'s family · {p.first_name} ({p.relation})", "lang": p.lang})
+    staff = session.exec(select(User).where(User.staff_id != None)).all()  # noqa: E711
+    for u in sorted(staff, key=lambda u: (u.role == "principal", u.staff_id)):  # teachers first, T101 (the demo class) on top
+        what = "Principal" if u.role == "principal" else (u.subjects or ["teacher"])[0].capitalize()
+        out.append({"keyword": u.first_name.lower(), "role": u.role, "label": f"{u.full_name} · {what}", "lang": u.lang})
+    return out
+
+
+class DemoLogin(BaseModel):
+    keyword: str
+
+
+@router.post("/demo-login")
+async def demo_login(body: DemoLogin, session: Session = Depends(get_session)) -> dict:
+    """Temporary judge shortcut (DEMO_MODE + DEMO_QUICK_LOGIN): log in by keyword, no OTP or password.
+    A staff ID / staff first name / "teacher" / "principal" opens that staff account; a student's first name opens
+    that child's family. The session is the same one OTP or password login would create."""
+    if not _quick_enabled():
+        raise HTTPException(404, "Not found")
+    k = body.keyword.strip().lower()
+    if not k:
+        raise HTTPException(400, "Type a demo keyword")
+    sid = QUICK_ALIASES.get(k, k.upper())
+    staff = session.exec(select(User).where(User.staff_id == sid)).first() or session.exec(
+        select(User).where(User.staff_id != None, User.first_name.ilike(k))).first()  # type: ignore[attr-defined]  # noqa: E711
+    if staff:
+        log.info("demo quick login: staff %s", staff.staff_id)
+        return {"token": _new_session(session, staff.id), "user": _brief(session, staff)}
+    _, parent = _student_parent(session, k)
+    if parent and parent.phone:
+        log.info("demo quick login: family of %s", k)
+        return {"token": _new_session(session, parent.id, phone=parent.phone), "user": _brief(session, parent)}
+    raise HTTPException(404, "No demo account for that keyword. Try rahul, kavya or lakshmi.")
+
+
 @router.get("/demo-accounts")
 async def demo_accounts(session: Session = Depends(get_session)) -> dict:
-    """DEMO_MODE helper for the login page: which IDs / numbers to try."""
+    """DEMO_MODE helper for the login page: which IDs / numbers to try (+ keyword shortcuts while enabled)."""
     if not get_settings().demo_mode:
         raise HTTPException(404, "Not found")
     staff = [{"staff_id": u.staff_id, "name": u.full_name, "role": u.role, "subjects": u.subjects}
@@ -178,4 +233,5 @@ async def demo_accounts(session: Session = Depends(get_session)) -> dict:
             p = session.exec(select(User).where(User.role == "parent", User.child_id == s.id)).first()
             if p and p.phone:
                 fam.append({"phone": p.phone, "student": s.first_name, "parent": f"{p.first_name} ({p.relation})"})
-    return {"staff": staff, "password": "demo123", "families": fam}
+    return {"staff": staff, "password": "demo123", "families": fam,
+            "quick": _quick_accounts(session) if _quick_enabled() else []}
