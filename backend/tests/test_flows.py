@@ -40,7 +40,7 @@ async def run_lecture(client, n_segments=4, absent=True):
                               headers=T | {"X-Mock-Fixture": "attendance"})
         assert r.status_code == 200, r.text
         parsed = r.json()
-        assert {a["first_name"] for a in parsed["absent"]} == {"Arjun", "Ravi", "Meena", "Divya"}
+        assert {a["first_name"] for a in parsed["absent"]} == {"Arjun", "Rahul", "Meena", "Divya"}
         r = await client.post("/api/attendance/confirm", json={"lecture_id": lid, "absent_ids": [a["id"] for a in parsed["absent"]]},
                               headers=T)
         assert r.json()["present_count"] == 36

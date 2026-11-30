@@ -59,7 +59,7 @@ LECTURE = [
 
 SHORT: dict[str, dict] = {
     "attendance": {"purpose": "attendance", "lang": "en", "voice": "ta",
-                   "text": "Attendance: all present except Arjun, Ravi, Meena and Divya."},
+                   "text": "Attendance: all present except Arjun, Rahul, Meena and Divya."},
     "doubt_hypotenuse": {"purpose": "doubt", "lang": "ta", "voice": "ta_m",
                          "text": "Ma'am, hypotenuse-னா என்ன? எந்த side-னு புரியல."},
     "doubt_ladder": {"purpose": "doubt", "lang": "ta", "voice": "ta",

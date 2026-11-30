@@ -1,5 +1,6 @@
 # Single container: builds the PWA, serves it + the API from FastAPI (one origin: SSE, /media, no CORS).
-# Free hosts: Render (free web service) or Hugging Face Spaces (Docker, set PORT=7860).
+# Local: `docker compose up --build` (port 8000). Free hosts: Hugging Face Spaces (Docker, app_port 8000) or Render.
+# Runs as any user (HF Spaces uses uid 1000): all runtime writes go to /data, which is world-writable.
 
 FROM node:22-slim AS web
 WORKDIR /web
@@ -21,6 +22,6 @@ ENV FRONTEND_DIST=/app/frontend/dist \
     AUDIO_DIR=/data/audio \
     DEMO_MODE=true \
     PORT=8000
-RUN mkdir -p /data/audio
+RUN mkdir -p /data/audio && chmod -R 777 /data
 EXPOSE 8000
-CMD ["sh", "-c", "uv run --no-dev uvicorn app.main:app --host 0.0.0.0 --port ${PORT} --proxy-headers --forwarded-allow-ips='*'"]
+CMD ["sh", "-c", "exec /app/backend/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port ${PORT} --proxy-headers --forwarded-allow-ips='*'"]

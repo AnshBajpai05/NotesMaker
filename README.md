@@ -8,8 +8,10 @@ Voice-first learning platform for Indian schools, in **all 22 scheduled Indian l
 Claude Code with Wispr Flow.
 
 **Speech-to-text:** the Wispr Flow API integration is built and tested against the documented API, but our API
-key wasn't approved in time, so **the live demo runs on Sarvam** (`saaras:v4`, all 22 languages), then Groq Whisper.
-Add `WISPR_API_KEY` and Wispr becomes the first choice for the languages it handles (see "Languages" below).
+key wasn't approved in time. Without it, the app uses whichever free keys are set: Sarvam (`saaras:v4`, all 22
+languages), then Groq Whisper. **With no keys at all** (what `docker compose up` runs), speech, notes and grading use
+deterministic offline mocks, so every screen and flow still works. Add `WISPR_API_KEY` and Wispr becomes the first
+choice for the languages it handles (see "Languages" below).
 
 **Made simple on purpose.** Users are teachers, young children and parents who may not read: three roles only,
 big buttons, a voice note on the first screen, press-and-hold any button to hear what it does, and nothing that
@@ -65,6 +67,15 @@ with done-tracking, a gradebook, period-wise attendance, timetable, notices, and
    to ask, and Kavya's gap lands in her notes.
 
 ## Run it (no keys needed)
+**One command (Docker):**
+```bash
+docker compose up --build        # then open http://localhost:8000
+```
+No `.env` file and no keys are needed: the demo school seeds itself and every provider falls back to an offline
+mock. To switch on real providers, copy `.env.example` to `.env` and paste free-tier keys (blank = mock).
+A GitHub Actions job (`.github/workflows/docker.yml`) runs exactly this on every push and checks the page and logins.
+
+**Without Docker (dev mode):**
 ```bash
 # backend (Python 3.11). If `uv` isn't on PATH: pip install uv, then use `python -m uv ...`
 cd backend
@@ -150,14 +161,15 @@ filter · role-based access on the server. Details in [docs/privacy.md](docs/pri
 
 ## Tests
 ```bash
-cd backend && uv run pytest        # 65 tests: context recipes, audio, quality checks, provider fallback,
-                                   # 413 split, Wispr request shape, LLM schema/retry, full flows
+cd backend && uv run pytest        # 68 tests: context recipes, audio, quality checks, provider fallback,
+                                   # 413 split, Wispr request shape, LLM schema/retry, logins, full flows
 ```
 
 ## Deploy (free)
-`Dockerfile` builds the PWA and serves it from FastAPI. On **Render**, use the blueprint in `render.yaml`
-(free web service) and add keys as secrets in the dashboard. On **Hugging Face Spaces** (Docker), set `PORT=7860`.
-The demo database seeds itself on boot.
+`Dockerfile` builds the PWA and serves it from FastAPI on port 8000 (runs as any user; all writes go to `/data`).
+On **Hugging Face Spaces**, create a Docker Space with `app_port: 8000` in its README front matter and push this
+repo; add keys as Space secrets. On **Render**, use the blueprint in `render.yaml` (free web service) and add keys
+as secrets in the dashboard. The demo database seeds itself on boot.
 
 ## Repo map
 `IMPLEMENTATION_PLAN.md` (build plan + progress) · `DECISIONS.md` (every core decision and deviation) ·

@@ -245,3 +245,11 @@ tap a keyword (`rahul`, `kavya`, `arjun` for families; a staff first name such a
 `principal`) and `POST /api/auth/demo-login` issues the same session that OTP or password login would. It only works
 while `DEMO_MODE` and `DEMO_QUICK_LOGIN` are both true (default on for the hackathon). `DEMO_QUICK_LOGIN=false`
 removes the panel and the endpoint returns 404. The OTP and staff-password logins are unchanged.
+
+### D36 · One-command Docker start, and a hosted copy on Hugging Face Spaces
+Judges start the app with `docker compose up --build` (port 8000), with no `.env` and no keys: every provider falls
+back to its mock and the demo school seeds itself. `.github/workflows/docker.yml` runs exactly that on each push and
+checks the page, a teacher login and a family login. The image now runs as any user (Hugging Face Spaces uses uid
+1000): `/data` is world-writable and uvicorn starts straight from the built virtualenv, so nothing needs `uv` at run
+time. The live link is a Docker Space built from the same commit. The mock attendance line now names Rahul
+(the film's absent child) instead of Ravi, so the sick-day story also works offline; still four absent, 36 present.
