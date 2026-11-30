@@ -153,6 +153,18 @@ async def ensure_wav16k_mono(data: bytes) -> bytes:
     return await asyncio.to_thread(ensure_wav16k_mono_sync, data)
 
 
+def compress_for_replay(wav_path: str, out_path: str) -> bool:
+    """Keep the teacher's lecture for replay as small mono Opus (~10 MB/hour). Students' voices are never kept."""
+    import shutil
+    import subprocess
+
+    if not shutil.which("ffmpeg"):
+        return False
+    r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav_path, "-ac", "1", "-c:a", "libopus",
+                        "-b:a", "20k", out_path], capture_output=True, timeout=60)
+    return r.returncode == 0
+
+
 def duration_ms(wav: bytes) -> int:
     info = parse_wav(wav)
     if not info:

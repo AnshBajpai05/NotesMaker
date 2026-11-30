@@ -13,6 +13,8 @@ export type Me = {
   section?: { id: string; name: string; grade: number; lecture_langs: string[] } | null;
   school?: { id: string; name: string } | null;
   child?: { id: string; first_name: string; last_name: string; lang: string; consent: boolean } | null;
+  children?: { id: string; first_name: string; parent_id: string; section: string | null }[];
+  is_admin?: boolean;
   live_lecture?: { id: string; started_at: string; chapter_id: string | null } | null;
 };
 

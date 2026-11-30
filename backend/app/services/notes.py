@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from fastapi import HTTPException
@@ -22,6 +23,8 @@ from app.services.common import (
     spawn,
 )
 from app.services.lectures import lecture_channel, transcript_lines
+
+log = logging.getLogger("notesmate.notes")
 
 
 def _seg_id(seq: int) -> str:
@@ -128,6 +131,58 @@ def publish(session: Session, lecture: Lecture) -> Note:
     sse.publish(lecture_channel(lecture.id), "published", {"note_id": note.id, "published_at": iso(now)})
     sse.publish(f"section:{lecture.section_id}", "notes_published", {"lecture_id": lecture.id, "note_id": note.id})
     spawn(catchup.run(lecture.id), name=f"catchup-{lecture.id}")
+    return note
+
+
+def _ml_paths(obj: Any, path: tuple = ()) -> list[tuple[tuple, dict]]:
+    """Every multilingual {lang: text} dict inside a notes document, with its path."""
+    from app import langs as _langs
+
+    out: list[tuple[tuple, dict]] = []
+    if isinstance(obj, dict):
+        if obj and "en" in obj and all(isinstance(v, str) for v in obj.values()) and all(_langs.is_supported(k) for k in obj):
+            return [(path, obj)]
+        for k, v in obj.items():
+            out += _ml_paths(v, (*path, k))
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            out += _ml_paths(v, (*path, i))
+    return out
+
+
+async def ensure_language(session: Session, note: Note, lang: str) -> Note:
+    """Notes are written in the class languages + English at the bell; any other family language is
+    translated the first time someone opens the note, then cached on the note."""
+    from copy import deepcopy
+
+    from app import langs as _langs
+    from app.llm.client import active_provider, call_tool
+    from app.llm.schemas import TranslateOut
+
+    if not _langs.is_supported(lang) or lang in (note.langs or []) or not note.content:
+        return note
+    if active_provider() == "mock":
+        return note  # offline: English fallback (the UI shows English for missing languages)
+    content = deepcopy(note.content)
+    paths = _ml_paths(content)
+    items = [{"key": str(i), "text": ml.get("en", "")} for i, (_, ml) in enumerate(paths) if ml.get("en")]
+    if not items:
+        return note
+    try:
+        out = await call_tool("translate_note", {"target_language": _langs.get(lang).name_en, "target_code": lang,
+                                                 "items": items}, TranslateOut, ["en"])
+    except Exception:  # noqa: BLE001 - translation is best-effort; English stays available
+        log.warning("translating note %s to %s failed", note.id, lang)
+        return note
+    got = {i.key: i.text for i in out.items if i.text.strip()}
+    for i, (_, ml) in enumerate(paths):
+        if str(i) in got:
+            ml[lang] = got[str(i)]
+    note.content = content
+    note.langs = [*(note.langs or []), lang]
+    session.add(note)
+    session.commit()
+    session.refresh(note)
     return note
 
 

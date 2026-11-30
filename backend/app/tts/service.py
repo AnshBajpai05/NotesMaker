@@ -21,15 +21,11 @@ from app.config import get_settings
 
 log = logging.getLogger("notesmate.tts")
 
-EDGE_VOICES = {
-    "ta": "ta-IN-PallaviNeural",
-    "en": "en-IN-NeerjaNeural",
-    "hi": "hi-IN-SwaraNeural",
-    "te": "te-IN-ShrutiNeural",
-    "kn": "kn-IN-SapnaNeural",
-    "ml": "ml-IN-SobhanaNeural",
-}
-SARVAM_LOCALE = {"ta": "ta-IN", "hi": "hi-IN", "en": "en-IN", "te": "te-IN", "kn": "kn-IN", "ml": "ml-IN"}
+from app import langs as _langs  # noqa: E402
+
+# Derived from the language registry (app/langs.py). Never default to an English voice for Indian text.
+EDGE_VOICES = {lang.code: lang.edge_voice for lang in _langs.LANGS if lang.edge_voice}
+SARVAM_LOCALE = {lang.code: lang.sarvam_tts for lang in _langs.LANGS if lang.sarvam_tts}
 SARVAM_MAX_CHARS = 2400
 
 _sem: asyncio.Semaphore | None = None
@@ -49,6 +45,7 @@ class TTSResult:
     url: str | None  # None => browser speech fallback
     provider: str
     cached: bool = False
+    voice_lang: str | None = None  # language of the voice actually used (differs when a fallback voice reads it)
 
 
 def _chain() -> list[str]:
@@ -73,7 +70,9 @@ def _tts_dir():
 async def _edge(text: str, lang: str) -> str | None:
     import edge_tts
 
-    voice = EDGE_VOICES.get(lang, EDGE_VOICES["en"])
+    voice = EDGE_VOICES.get(lang)
+    if not voice:
+        return None
     key = _key("edge", voice, lang, text)
     path = _tts_dir() / f"{key}.mp3"
     if path.exists() and path.stat().st_size > 0:
@@ -114,17 +113,25 @@ async def synthesize(text: str, lang: str) -> TTSResult:
     text = (text or "").strip()
     if not text:
         return TTSResult(None, "mock")
+    lang = _langs.ensure(lang)
     for provider in _chain():
         if provider == "mock":
-            return TTSResult(None, "mock")
+            return TTSResult(None, "mock", voice_lang=lang)
+        table = EDGE_VOICES if provider == "edge" else SARVAM_LOCALE
+        if provider == "sarvam" and not get_settings().sarvam_api_key:
+            continue
+        voice_lang = _langs.tts_voice_lang(lang, lambda c, t=table: c in t)
+        if not voice_lang:
+            continue
         try:
             async with _semaphore():
-                url = await (_edge(text, lang) if provider == "edge" else _sarvam(text, lang))
+                url = await (_edge(text, voice_lang) if provider == "edge" else _sarvam(text, voice_lang))
             if url:
-                return TTSResult(url, provider)
+                return TTSResult(url, provider, voice_lang=voice_lang)
         except Exception as e:  # noqa: BLE001 - offline / service hiccup: fall through to next provider
             log.warning("tts %s failed (%s): %s", provider, lang, repr(e)[:200])
-    return TTSResult(None, "mock")
+    # No server voice: the phone speaks it (frontend picks the language's own voice or its fallback).
+    return TTSResult(None, "mock", voice_lang=lang)
 
 
 async def synthesize_many(items: list[tuple[str, str]]) -> list[TTSResult]:

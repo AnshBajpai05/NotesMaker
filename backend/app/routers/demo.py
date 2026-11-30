@@ -115,14 +115,20 @@ async def _feed_segments(lecture_id: str, n: int, gap_s: float) -> None:
 
 @router.post("/step/doubts")
 async def step_doubts(session: Session = Depends(get_session)) -> dict:
-    """Five students whisper Didn't Get It at minute 12; cluster right away."""
+    """Evening, at home: five students tap "I didn't get this" on the hypotenuse part of the notes and
+    say their doubt; one asks about a + b = c. Each gets an answer at once; the teacher sees them grouped."""
     _require_demo()
     teacher = _persona(session, "teacher")
     lec = _current_lecture(session, teacher.section_id)  # type: ignore[arg-type]
-    if not lec or lec.status != "recording":
-        raise HTTPException(409, "Start the class first")
+    if not lec or lec.status != "published":
+        raise HTTPException(409, "Publish the notes first: doubts are asked at home, on the notes")
+    from app.models import Note
     from app.services.catchup import absent_ids
+    from app.services.common import point_for_offset
 
+    note = session.exec(select(Note).where(Note.lecture_id == lec.id, Note.status == "published")).first()
+    if not note:
+        raise HTTPException(409, "No published notes yet")
     absent = absent_ids(session, lec.id)
     kavya = _persona(session, "kavya")
     pool = [s for s in section_students(session, lec.section_id) if s.id not in absent and s.id != kavya.id]
@@ -131,13 +137,14 @@ async def step_doubts(session: Session = Depends(get_session)) -> dict:
     created = []
     for i, (student, fx) in enumerate(zip(chosen, DOUBT_FIXTURES, strict=False)):
         utt, _ = await transcribe_to_utterance(session, student, Purpose.DOUBT, None, f"lecture:{lec.id}", fx)
-        offset = 11 * 60000 + 15000 + i * 17000  # 11:15 .. 12:23
-        d = doubts.create(session, lec, student, utt.text, utt.detected_language, offset)
-        created.append({"offset_ms": d.offset_ms, "text": d.text})
-    # one earlier, smaller confusion at minute 5 (a + b = c)
+        point = point_for_offset(note.content, 11 * 60000 + 15000 + i * 17000)
+        r = await doubts.ask_at_home(session, student, note, lec, point["id"] if point else None, utt.text,
+                                     utt.detected_language)
+        created.append({"offset_ms": r["offset_ms"], "text": utt.text})
     student = rng.choice(pool)
     utt, _ = await transcribe_to_utterance(session, student, Purpose.DOUBT, None, f"lecture:{lec.id}", "doubt_formula")
-    doubts.create(session, lec, student, utt.text, utt.detected_language, 4 * 60000 + 40000)
+    point = point_for_offset(note.content, 4 * 60000 + 40000)
+    await doubts.ask_at_home(session, student, note, lec, point["id"] if point else None, utt.text, utt.detected_language)
     await doubts.cluster(lec.id)
     return {"doubts": created, "confusion": doubts.confusion(session, session.get(Lecture, lec.id))}
 
@@ -256,9 +263,9 @@ async def run_all(session: Session = Depends(get_session)) -> dict[str, Any]:
     out: dict[str, Any] = {}
     out["lecture"] = await step_lecture(LectureStep(seconds_per_segment=0.05), session)
     await asyncio.sleep(1.5)
-    out["doubts"] = (await step_doubts(session))["doubts"]
     out["bell"] = await step_bell(session)
     out["publish"] = await step_publish(session)
+    out["doubts"] = (await step_doubts(session))["doubts"]
     out["explain"] = {"misses": [m["key"] for m in (await step_explain(session))["misses"]]}
     out["quiz"] = await step_quiz(session)
     out["circular"] = {"recipients": (await step_circular(session))["recipients"]}

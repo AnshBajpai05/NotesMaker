@@ -3,7 +3,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, UploadFile
 from sqlmodel import Session, select
 
-from app.auth import current_user, ensure_can_view_student, require_role
+from app.auth import as_student, current_user, ensure_can_view_student
 from app.db import get_session, iso, utcnow
 from app.models import Concept, Delivery, Lecture, Note, Quiz, QuizAttempt, ReviseItem, User
 from app.services import explain_back, notes, search, teach_amma
@@ -60,6 +60,9 @@ async def get_note(note_id: str, user: User = Depends(current_user), session: Se
             section_id = child.section_id if child else None
         if lec.section_id != section_id or note.status != "published":
             raise HTTPException(404, "Note not found")
+        reader = as_student(session, user)
+        for lang in dict.fromkeys([reader.lang, user.lang]):
+            note = await notes.ensure_language(session, note, lang)
     else:
         from app.auth import ensure_lecture_access
 
@@ -67,10 +70,36 @@ async def get_note(note_id: str, user: User = Depends(current_user), session: Se
     return notes.note_view(session, note, user)
 
 
+@router.post("/notes/{note_id}/doubts")
+async def ask_on_notes(note_id: str, point_id: str | None = Form(None), utterance_id: str | None = Form(None),
+                       audio: UploadFile | None = File(None), text: str | None = Form(None),
+                       x_mock_fixture: str | None = Header(None),
+                       user: User = Depends(current_user), session: Session = Depends(get_session)) -> dict:
+    """"I didn't get this" on a note point, at home: tap only, or hold and say the doubt."""
+    from app.services import doubts
+
+    student = as_student(session, user)
+    note = get_or_404(session, Note, note_id)
+    lec = get_or_404(session, Lecture, note.lecture_id)
+    if note.status != "published" or lec.section_id != student.section_id:
+        raise HTTPException(404, "Note not found")
+    heard_text, lang, meta = (text or "").strip(), student.lang, None
+    if utterance_id or audio is not None or x_mock_fixture:
+        heard = await resolve_speech(session, student, Purpose.DOUBT, utterance_id=utterance_id, audio=audio,
+                                     context_ref=f"lecture:{lec.id}", mock_fixture=x_mock_fixture, text_override=text)
+        heard_text, lang, meta = heard.text, heard.lang or student.lang, transcript_meta(heard.transcript)
+    out = await doubts.ask_at_home(session, student, note, lec, point_id, heard_text, lang)
+    from app.i18n import pick
+    from app.tts.service import synthesize
+
+    tts = await synthesize(pick(out["answer"], student.lang), student.lang)
+    return {**out, "heard": heard_text, "audio_url": tts.url, "meta": meta}
+
+
 @router.post("/revise/{item_id}/resolve")
 async def resolve_revise(item_id: str, user: User = Depends(current_user), session: Session = Depends(get_session)) -> dict:
     item = get_or_404(session, ReviseItem, item_id)
-    if item.student_id != user.id:
+    if item.student_id != as_student(session, user).id:
         raise HTTPException(403, "Not yours")
     item.resolved_at = utcnow()
     session.add(item)
@@ -99,7 +128,7 @@ async def post_explain_back(concept_id: str = Form(...), utterance_id: str | Non
                             audio: UploadFile | None = File(None), text: str | None = Form(None),
                             x_mock_fixture: str | None = Header(None),
                             user: User = Depends(current_user), session: Session = Depends(get_session)) -> dict:
-    require_role(user, "student")
+    user = as_student(session, user)
     concept = get_or_404(session, Concept, concept_id)
     heard = await resolve_speech(session, user, Purpose.EXPLAIN_BACK, utterance_id=utterance_id, audio=audio,
                                  context_ref=f"concept:{concept_id}", mock_fixture=x_mock_fixture, text_override=text)
@@ -112,7 +141,7 @@ async def post_teach_amma(lecture_id: str | None = Form(None), utterance_id: str
                           audio: UploadFile | None = File(None), text: str | None = Form(None),
                           x_mock_fixture: str | None = Header(None),
                           user: User = Depends(current_user), session: Session = Depends(get_session)) -> dict:
-    require_role(user, "student")
+    user = as_student(session, user)
     if lecture_id:
         lec = get_or_404(session, Lecture, lecture_id)
         note = session.exec(select(Note).where(Note.lecture_id == lec.id, Note.status == "published")).first()
@@ -131,7 +160,7 @@ async def post_teach_amma(lecture_id: str | None = Form(None), utterance_id: str
 async def voice_search(utterance_id: str | None = Form(None), audio: UploadFile | None = File(None),
                        text: str | None = Form(None), x_mock_fixture: str | None = Header(None),
                        user: User = Depends(current_user), session: Session = Depends(get_session)) -> dict:
-    require_role(user, "student")
+    user = as_student(session, user)
     if text and not utterance_id and audio is None:
         query = text
         meta = None
@@ -146,7 +175,7 @@ async def voice_search(utterance_id: str | None = Form(None), audio: UploadFile 
 async def assistant(utterance_id: str | None = Form(None), audio: UploadFile | None = File(None),
                     text: str | None = Form(None), x_mock_fixture: str | None = Header(None),
                     user: User = Depends(current_user), session: Session = Depends(get_session)) -> dict:
-    require_role(user, "student")
+    user = as_student(session, user)
     if text and not utterance_id and audio is None:
         question, meta = text, None
     else:

@@ -28,8 +28,10 @@ from app.voice.types import (
 
 URL = "https://api.sarvam.ai/speech-to-text"
 SYNC_MAX_MS = 29_000
-LOCALE = {"ta": "ta-IN", "hi": "hi-IN", "en": "en-IN", "te": "te-IN", "kn": "kn-IN", "ml": "ml-IN",
-          "bn": "bn-IN", "mr": "mr-IN", "gu": "gu-IN", "pa": "pa-IN", "or": "od-IN", "ur": "ur-IN"}
+from app import langs as _langs  # noqa: E402
+
+# All 22 scheduled languages + English (app/langs.py). Odia is "od-IN" at Sarvam.
+LOCALE = {lang.code: lang.sarvam_stt for lang in _langs.LANGS if lang.sarvam_stt}
 
 
 class SarvamProvider:

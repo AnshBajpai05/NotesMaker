@@ -231,14 +231,15 @@ export function PortalTimetable() {
 export function PortalPractice() {
   const { me } = useMe();
   const lang = me?.lang ?? "ta";
+  // One main practice: tell what you learnt (a parent can listen and gets a voice note); then ask, or explain one idea.
   const items = [
-    { to: "/portal/explain", icon: <Mic size={26} />, title: ui("explain_it_back", lang), sub: "Explain a concept out loud; get checked on meaning", tone: "bg-ink text-white" },
-    { to: "/portal/teach-amma", icon: <Heart size={26} />, title: ui("teach_amma", lang), sub: "Teach today's lesson at home; Amma gets a voice note", tone: "bg-leaf text-white" },
-    { to: "/portal/ask", icon: <Question size={26} />, title: ui("ask", lang), sub: "“What should I study today?” · find anything in your notes", tone: "bg-marigold text-ink" },
+    { to: "/portal/teach-amma", icon: <Heart size={30} />, title: ui("tell_what_you_learnt", lang), sub: "🎤 → ✓ ✗ · Amma/Appa can listen too", tone: "bg-ink text-white sm:col-span-3" },
+    { to: "/portal/ask", icon: <Question size={26} />, title: ui("ask", lang), sub: "“What should I study today?”", tone: "bg-marigold text-ink" },
+    { to: "/portal/explain", icon: <Mic size={26} />, title: ui("explain_it_back", lang), sub: "Explain one idea; get checked on meaning", tone: "bg-white text-ink ring-1 ring-line" },
   ];
   return (
     <Shell>
-      <PageTitle title="Practice" sub="Learn by talking. Everything you miss lands in your notes as a Revise box." />
+      <PageTitle title={<span lang={lang}>{ui("practice", lang)}</span>} sub="Learn by talking. Anything missed lands in the notes as a Revise box." />
       <div className="grid gap-3 sm:grid-cols-3">
         {items.map((i) => (
           <Link key={i.to} to={i.to} className={cx("flex min-h-40 flex-col justify-between rounded-3xl p-5 shadow-sm transition active:scale-[0.98]", i.tone)}>

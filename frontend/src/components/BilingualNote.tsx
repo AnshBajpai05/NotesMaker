@@ -1,7 +1,7 @@
 import katex from "katex";
 import { useMemo, useState } from "react";
 import { post } from "../lib/api";
-import { LANG_LABEL, mmss, pick, ui } from "../lib/i18n";
+import { LANG_LABEL, mmss, pick, speakWithPhone, ui } from "../lib/i18n";
 import type { NotePoint, NotesDoc, ReviseItem } from "../lib/types";
 import { Check, Replay, Speaker, Sparkle } from "./icons";
 import { cx, Spinner } from "./ui";
@@ -32,10 +32,7 @@ async function speak(text: string, lang: string) {
   } catch {
     /* fall back to the phone's voice */
   }
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = lang === "ta" ? "ta-IN" : lang === "hi" ? "hi-IN" : "en-IN";
-  window.speechSynthesis?.cancel();
-  window.speechSynthesis?.speak(u);
+  speakWithPhone(text, lang);
 }
 
 function ReadAloud({ text, lang }: { text: string; lang: string }) {
@@ -88,9 +85,11 @@ type Props = {
   highlight?: Set<string>;
   onReplay?: (p: NotePoint) => void;
   canReplay?: boolean;
+  /** "I didn't get this" on a point (asked at home; pinned to that moment of the lecture) */
+  onDoubt?: (p: NotePoint) => void;
 };
 
-export function BilingualNote({ doc, lang, revise = [], onResolve, numbered, selectedPoint, onSelectPoint, highlight, onReplay, canReplay }: Props) {
+export function BilingualNote({ doc, lang, revise = [], onResolve, numbered, selectedPoint, onSelectPoint, highlight, onReplay, canReplay, onDoubt }: Props) {
   const second = lang === "en" ? (doc.langs.find((l) => l !== "en") ?? "en") : "en";
   const [view, setView] = useState<"both" | "primary" | "second">("both");
   const byPoint = useMemo(() => {
@@ -143,19 +142,32 @@ export function BilingualNote({ doc, lang, revise = [], onResolve, numbered, sel
                     )}
                     <div className="min-w-0 flex-1">
                       <Text ml={p.text} />
-                      {p.source_start_ms !== null && (
-                        <button
-                          disabled={!canReplay || !onReplay}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onReplay?.(p);
-                          }}
-                          className={cx("mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold", canReplay ? "bg-sky text-ink-2" : "bg-paper-2 text-ink-soft")}
-                          title={canReplay ? "Replay this moment of the class" : "From this moment of the class"}
-                        >
-                          {canReplay ? <Replay size={11} /> : null} {canReplay ? `${ui("replay", lang)} ` : ""}{mmss(p.source_start_ms)}
-                        </button>
-                      )}
+                      <div className="no-print mt-1.5 flex flex-wrap gap-1.5">
+                        {p.source_start_ms !== null && (
+                          <button
+                            disabled={!canReplay || !onReplay}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onReplay?.(p);
+                            }}
+                            className={cx("inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold", canReplay ? "bg-sky text-ink-2" : "bg-paper-2 text-ink-soft")}
+                            title={canReplay ? "Play this moment of the class" : "From this moment of the class"}
+                          >
+                            {canReplay ? <Replay size={12} /> : null} <span lang={lang}>{canReplay ? `${ui("play_this_part", lang)} · ` : ""}</span>{mmss(p.source_start_ms)}
+                          </button>
+                        )}
+                        {onDoubt && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onDoubt(p);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-full bg-coral-soft px-3 py-1.5 text-xs font-bold text-coral"
+                          >
+                            🙋 <span lang={lang}>{ui("didnt_get_this", lang)}</span>
+                          </button>
+                        )}
+                      </div>
                     </div>
                     <ReadAloud text={pick(p.text, view === "second" ? second : lang)} lang={view === "second" ? second : lang} />
                   </div>

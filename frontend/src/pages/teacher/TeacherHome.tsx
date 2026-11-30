@@ -2,9 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Check, ChevronRight, Clock, Power, Question } from "../../components/icons";
 import { PageTitle, Shell } from "../../components/Shell";
-import { Badge, Button, Card, cx, Empty, SectionTitle } from "../../components/ui";
+import { LanguagePicker } from "../../components/LanguagePicker";
+import { MicSetup } from "../../components/MicSetup";
+import { Badge, Button, Card, cx, Empty, SectionTitle, useToast } from "../../components/ui";
 import { get, patch, post } from "../../lib/api";
-import { clock, pick, timeAgo } from "../../lib/i18n";
+import { clock, LANG_LABEL, pick, timeAgo, ui } from "../../lib/i18n";
 import { useMe } from "../../lib/me";
 import type { Delivery, Lecture, ML } from "../../lib/types";
 
@@ -25,6 +27,9 @@ export default function TeacherHome() {
   const [busy, setBusy] = useState<string | null>(null);
   const [extra, setExtra] = useState(false);
   const [now, setNow] = useState(Date.now());
+  const [micSetup, setMicSetup] = useState(false);
+  const [langFor, setLangFor] = useState<string | null>(null);
+  const toast = useToast();
 
   const load = useCallback(() => {
     get<Today>("/api/teacher/today").then(setToday);
@@ -54,7 +59,7 @@ export default function TeacherHome() {
 
   return (
     <Shell wide>
-      <PageTitle title={`Vanakkam, ${me?.first_name} ma'am`} sub={dateLabel} />
+      <PageTitle title={`${ui("hello", me?.lang ?? "en")}, ${me?.first_name ?? ""}`} sub={dateLabel} />
 
       {/* NotesMaker */}
       {today?.live ? (
@@ -62,7 +67,7 @@ export default function TeacherHome() {
           <div className="flex flex-wrap items-center gap-4 bg-coral p-5 text-white">
             <span className="relative grid size-14 place-items-center rounded-full bg-white/20"><Power size={26} /><span className="absolute inset-0 animate-pulse-ring rounded-full bg-white/30" /></span>
             <div className="flex-1">
-              <div className="text-xs font-bold uppercase tracking-widest">● NotesMaker is recording</div>
+              <div className="text-xs font-bold uppercase tracking-widest">● Recording this class</div>
               <div className="text-xl font-extrabold">{pick(today.slots.find((s) => s.lecture?.id === today.live!.id)?.subject_name ?? { en: today.live.subject }, "en")} · Class {today.classes.find((c) => c.section_id === today.live!.section_id)?.section}</div>
               {today.live.scheduled_end_at && <div className="text-sm opacity-90">Ends at {clock(today.live.scheduled_end_at)} · {minsLeft(today.live.scheduled_end_at)} min left · notes go out automatically</div>}
             </div>
@@ -82,7 +87,7 @@ export default function TeacherHome() {
               className="group flex flex-col items-center justify-center gap-2 bg-marigold px-10 py-6 text-ink transition hover:brightness-105 disabled:opacity-60">
               <span className="grid size-24 place-items-center rounded-full bg-ink text-white shadow-xl transition group-active:scale-95"><Power size={44} /></span>
               <span className="text-lg font-extrabold">{busy === live.id ? "Starting…" : "ON"}</span>
-              <span className="text-xs font-semibold">Start NotesMaker</span>
+              <span className="text-xs font-semibold">Start notes</span>
             </button>
           </div>
         </Card>
@@ -106,6 +111,13 @@ export default function TeacherHome() {
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <AutoPublish value={today?.auto_publish ?? true} onChange={async (v) => { await patch("/api/teacher/settings", { auto_publish: v }); load(); }} />
+        <button onClick={() => setMicSetup(true)} className="rounded-full bg-white px-3 py-1.5 text-sm font-semibold ring-1 ring-line">🎙️ Mic setup</button>
+        {today && today.classes.length > 0 && (
+          <select value="" onChange={(e) => e.target.value && setLangFor(e.target.value)} className="rounded-full bg-white px-3 py-1.5 text-sm font-semibold ring-1 ring-line">
+            <option value="">🌐 Class teaching language…</option>
+            {[...new Map(today.classes.map((c) => [c.section_id, c])).values()].map((c) => <option key={c.section_id} value={c.section_id}>Class {c.section}</option>)}
+          </select>
+        )}
         {!extra && (today?.live || live) && <button onClick={() => setExtra(true)} className="text-sm font-semibold text-ink-2">+ Extra class</button>}
       </div>
       {extra && today && <ExtraClass classes={today.classes} busy={busy === "extra"} onCancel={() => setExtra(false)}
@@ -172,6 +184,17 @@ export default function TeacherHome() {
           </div>
         </div>
       </div>
+      {micSetup && <MicSetup onClose={() => setMicSetup(false)} />}
+      {langFor && (
+        <LanguagePicker value={(me?.lang ?? "en")} title="Which language do you teach this class in?"
+          onClose={() => setLangFor(null)}
+          onPick={async (code) => {
+            const langs = code === "en" ? ["en"] : [code, "en"];
+            await patch(`/api/sections/${langFor}/langs`, { lecture_langs: langs });
+            toast({ title: `Notes will be in ${langs.map((l) => LANG_LABEL[l] ?? l).join(" + ")}`, tone: "leaf" });
+            setLangFor(null);
+          }} />
+      )}
     </Shell>
   );
 }

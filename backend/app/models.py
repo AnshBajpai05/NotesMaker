@@ -61,6 +61,7 @@ class User(SQLModel, table=True):
     roll_no: int | None = None
     subjects: list[str] = _json(list)  # teachers: subjects they teach
     auto_publish: bool = True  # teachers: publish notes the moment the period ends
+    is_admin: bool = False  # a teacher with principal rights (school overview, circulars)
 
     @property
     def full_name(self) -> str:
@@ -128,6 +129,7 @@ class TranscriptSegment(SQLModel, table=True):
     roundtrip_ms: int | None = None
     status: str = "queued"  # queued | done | failed
     audio_path: str | None = None
+    replay_path: str | None = None  # compressed lecture audio kept LECTURE_AUDIO_RETENTION_DAYS for replay
     error: str | None = None
     created_at: datetime = Field(default_factory=utcnow)
 
@@ -202,6 +204,8 @@ class Doubt(SQLModel, table=True):
     lang: str | None = None
     cluster_id: str | None = None
     flagged: bool = False
+    note_id: str | None = None  # home doubts: asked on the published notes
+    point_id: str | None = None  # ...on this point of the notes
     created_at: datetime = Field(default_factory=utcnow)
 
 

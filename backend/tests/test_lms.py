@@ -33,9 +33,8 @@ async def otp_token(client, phone: str, pick: str):
     assert bad.status_code == 400
     r = await client.post("/api/auth/otp/verify", json={"phone": phone, "code": code})
     assert r.status_code == 200, r.text
-    prof = next(p for p in r.json()["profiles"] if p["role"] == pick)
-    r = await client.post("/api/auth/choose", json={"ticket": r.json()["ticket"], "user_id": prof["id"]})
-    assert r.status_code == 200, r.text
+    prof = r.json()["user"]
+    assert prof["role"] == "parent"  # family app: no profile picker, the child uses the parent's login
     return {"Authorization": f"Bearer {r.json()['token']}"}, prof
 
 
@@ -47,9 +46,13 @@ async def test_logins(client):
     with new_session() as s:
         arjun = s.exec(select(User).where(User.first_name == "Arjun", User.role == "student")).one()
         dad = s.exec(select(User).where(User.child_id == arjun.id)).one()
-    S, prof = await otp_token(client, dad.phone, "student")
-    assert prof["first_name"] == "Arjun"
-    assert (await client.get("/api/me", headers=S)).json()["role"] == "student"
+    S, prof = await otp_token(client, dad.phone, "parent")
+    assert prof["child"] == "Arjun"
+    me = (await client.get("/api/me", headers=S)).json()
+    assert me["role"] == "parent" and me["child"]["first_name"] == "Arjun"
+    # the child's actions work from the family login (acting for the child)
+    notes = await client.get(f"/api/students/{me['child']['id']}/notes", headers=S)
+    assert notes.status_code == 200
     await asyncio.sleep(0)
     with new_session() as s:  # allow a second OTP right away in the test
         from app.models import OtpCode

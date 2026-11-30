@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { ChevronRight, Lock, Phone, Sparkle, Users } from "../components/icons";
+import { Lock, Phone, Sparkle, Users } from "../components/icons";
 import { Button, cx, ErrorNote, Spinner } from "../components/ui";
 import { get, post } from "../lib/api";
 import { homePath, useMe } from "../lib/me";
 
-type Profile = { id: string; role: string; first_name: string; last_name: string; relation: string | null; section: string | null; child: string | null };
 type DemoAccounts = { staff: { staff_id: string; name: string; role: string; subjects: string[] }[]; password: string; families: { phone: string; student: string; parent: string }[] };
 
 export default function Login() {
@@ -34,27 +33,27 @@ export default function Login() {
             The bell rings. <span className="text-marigold">The notes are already there.</span>
           </h1>
           <p className="mt-5 text-lg text-white/80">
-            Teachers press one button and teach. NotesMate turns the period into Tamil + English notes and sends them to every
-            student, absent ones first, and a voice note to every parent, the moment the period ends.
+            Teachers press one button and teach. NotesMate turns the period into notes in each family's language + English and
+            sends them to every child, absent ones first, with a voice note for every parent, the moment the period ends.
           </p>
           <div className="mt-8 grid grid-cols-3 gap-3 text-sm">
-            {[["Notes", "in every student's portal at the bell"], ["Voice notes", "for parents, in their language"], ["One LMS", "homework · grades · attendance"]].map(([a, b]) => (
+            {[["Notes", "for every child, at the bell"], ["Voice notes", "for parents, in 22 Indian languages"], ["No reading needed", "big buttons, everything by voice"]].map(([a, b]) => (
               <div key={a} className="rounded-2xl bg-white/10 p-3"><div className="font-extrabold text-marigold">{a}</div><div className="text-white/75">{b}</div></div>
             ))}
           </div>
         </div>
-        <div className="text-xs text-white/50">Speech by Wispr Flow · Built for "India Runs on Voice"</div>
+        <div className="text-xs text-white/50">Built by voice with Wispr Flow · "India Runs on Voice"</div>
       </div>
 
       <div className="flex min-h-dvh flex-col items-center justify-center bg-paper px-5 py-10">
         <div className="w-full max-w-sm">
           <div className="mb-6 flex items-center gap-2 text-xl font-extrabold lg:hidden"><img src="/icon.svg" className="size-9" alt="" /> NotesMate</div>
           <h2 className="text-2xl font-extrabold tracking-tight">Log in to your school</h2>
-          <p className="text-sm text-ink-soft">Government High School, Thirumalai Nagar</p>
+          {config?.school_name && <p className="text-sm text-ink-soft">{config.school_name}</p>}
 
           <div className="mt-5 flex rounded-2xl bg-paper-2 p-1 text-sm font-bold">
-            <button onClick={() => setTab("family")} className={cx("flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5", tab === "family" ? "bg-white shadow-sm" : "text-ink-soft")}><Users size={16} /> Student & parent</button>
-            <button onClick={() => setTab("staff")} className={cx("flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5", tab === "staff" ? "bg-white shadow-sm" : "text-ink-soft")}><Lock size={16} /> Staff</button>
+            <button onClick={() => setTab("family")} className={cx("flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5", tab === "family" ? "bg-white shadow-sm" : "text-ink-soft")}><Users size={16} /> Family</button>
+            <button onClick={() => setTab("staff")} className={cx("flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5", tab === "staff" ? "bg-white shadow-sm" : "text-ink-soft")}><Lock size={16} /> Teacher</button>
           </div>
 
           <div className="mt-4 rounded-3xl border border-line bg-white p-5 shadow-sm">
@@ -117,12 +116,10 @@ function StaffLogin({ onDone, demo }: { onDone: (t: string) => Promise<void>; de
 }
 
 function FamilyLogin({ onDone, demo }: { onDone: (t: string) => Promise<void>; demo: DemoAccounts | null }) {
-  const [step, setStep] = useState<"phone" | "otp" | "choose">("phone");
+  const [step, setStep] = useState<"phone" | "otp">("phone");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [demoOtp, setDemoOtp] = useState<string | null>(null);
-  const [profiles, setProfiles] = useState<Profile[]>([]);
-  const [ticket, setTicket] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const otpRef = useRef<HTMLInputElement>(null);
@@ -145,49 +142,14 @@ function FamilyLogin({ onDone, demo }: { onDone: (t: string) => Promise<void>; d
     setBusy(true);
     setErr(null);
     try {
-      const r = await post<{ ticket: string; profiles: Profile[] }>("/api/auth/otp/verify", { phone, code: c });
-      setTicket(r.ticket);
-      setProfiles(r.profiles);
-      setStep("choose");
-    } catch (e) {
-      setErr((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function choose(id: string) {
-    setBusy(true);
-    try {
-      const r = await post<{ token: string }>("/api/auth/choose", { ticket, user_id: id });
+      // Family app: straight in. The child uses the same phone and login (no "who's using?" picker).
+      const r = await post<{ token: string }>("/api/auth/otp/verify", { phone, code: c });
       await onDone(r.token);
     } catch (e) {
       setErr((e as Error).message);
       setBusy(false);
     }
   }
-
-  if (step === "choose") {
-    return (
-      <div className="animate-rise">
-        <div className="text-sm font-semibold text-ink-soft">Who's using NotesMate?</div>
-        <div className="mt-3 space-y-2">
-          {profiles.map((p) => (
-            <button key={p.id} onClick={() => choose(p.id)} disabled={busy}
-              className="flex w-full items-center gap-3 rounded-2xl border border-line p-3 text-left transition hover:border-ink/30 hover:shadow-sm">
-              <span className={cx("grid size-11 place-items-center rounded-2xl text-lg font-extrabold", p.role === "student" ? "bg-marigold text-ink" : "bg-leaf text-white")}>{p.first_name[0]}</span>
-              <span className="flex-1">
-                <span className="block font-bold">{p.first_name} {p.last_name}</span>
-                <span className="block text-xs text-ink-soft">{p.role === "student" ? `Student · Class ${p.section}` : `${p.relation ?? "Parent"} of ${p.child}`}</span>
-              </span>
-              <ChevronRight className="text-ink-soft" />
-            </button>
-          ))}
-        </div>
-        {err && <div className="mt-2"><ErrorNote>{err}</ErrorNote></div>}
-      </div>
-    );
-  }
-
   return (
     <div>
       {step === "phone" ? (
@@ -199,7 +161,7 @@ function FamilyLogin({ onDone, demo }: { onDone: (t: string) => Promise<void>; d
                 className="h-full flex-1 bg-transparent px-3 text-[16px] tracking-wider focus:outline-none" />
             </div>
           </label>
-          <p className="text-xs text-ink-soft">The number the school has for your family. Students log in with their parent's number.</p>
+          <p className="text-xs text-ink-soft">The number the school has for your family. Your child uses the same app on this phone.</p>
           {err && <ErrorNote>{err}</ErrorNote>}
           <Button type="submit" size="lg" className="w-full" busy={busy} disabled={phone.replace(/\D/g, "").length < 10}>Send OTP</Button>
           {demo && demo.families.length > 0 && (

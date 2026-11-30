@@ -1,22 +1,33 @@
 # NotesMate
 
-**Every class becomes bilingual notes the moment the bell rings, for every student, including the ones who
-were absent, and as a voice note for parents who can't read the notebook.**
+**Every class becomes notes in each family's language + English the moment the bell rings, for every child,
+including the ones who were absent, and a voice note for parents who can't read the notebook.**
 
-Voice-first learning platform for Indian schools. Built for *India Runs on Voice* (Wispr Flow × Scaler),
-Education track. Speech-to-text runs on the **Wispr Flow API**. The app itself was built by dictating to
+Voice-first learning platform for Indian schools, in **all 22 scheduled Indian languages + English**. Built for
+*India Runs on Voice* (Wispr Flow × Scaler), Education track. The app itself was built by dictating to
 Claude Code with Wispr Flow.
+
+**Speech-to-text:** the Wispr Flow API integration is built and tested against the documented API, but our API
+key wasn't approved in time, so **the live demo runs on Sarvam** (`saaras:v4`, all 22 languages), then Groq Whisper.
+Add `WISPR_API_KEY` and Wispr becomes the first choice for the languages it handles (see "Languages" below).
+
+**Made simple on purpose.** Users are teachers, young children and parents who may not read: three roles only,
+big buttons, a voice note on the first screen, press-and-hold any button to hear what it does, and nothing that
+needs typing.
 
 | Teacher, live class | Arjun (home sick) | Arjun's Appa | Understanding dashboard |
 |---|---|---|---|
 | ![](docs/media/screens/02_teacher_live.png) | ![](docs/media/screens/06_arjun_home.png) | ![](docs/media/screens/07_arjun_father.png) | ![](docs/media/screens/11_dashboard.png) |
 
 ## Log in (demo school)
+Three roles: **Teacher**, **Principal** (a teacher with admin rights: same app + a School tab), **Family**
+(parent and child on the same phone; no separate student login).
+
 | Who | How |
 |---|---|
-| Teacher Lakshmi (Maths) | Staff ID **T101**, password **demo123** (T102–T105: Science, English, Tamil, Social; **P001** principal) |
-| Kavya (student) or her mother | Parent's number **98400 11001** → OTP (shown on screen as a demo SMS) → pick profile |
-| Arjun (student, absent today) or his father | **98400 11002** |
+| Teacher Lakshmi (Maths) | Teacher tab: ID **T101**, password **demo123** (T102–T105: Science, English, Tamil, Social; **P001** principal) |
+| Kavya's family | Family tab: **98400 11001** → OTP (shown on screen as a demo SMS) → straight in |
+| Arjun's family (Arjun is absent today) | **98400 11002** |
 
 In DEMO_MODE, resetting the demo (`/demo` → Reset) shifts today's bell schedule so **8B Maths is the live period right now**.
 
@@ -31,13 +42,15 @@ Around it sits a complete school LMS: notes by subject, homework (set by voice, 
 with done-tracking, a gradebook, period-wise attendance, timetable, notices, and an understanding dashboard per concept.
 
 ## The 2-minute story
-1. **Ma'am teaches Pythagoras in Tanglish.** Her phone listens. A transcript and live outline fill in while she teaches.
-2. **Minute 12:** five students privately whisper *"hypotenuse na enna?"* (**Didn't Get It**). Her screen spikes:
-   *"5 students confused at minute 12: Which side is the hypotenuse?"* Nobody knows who asked.
-3. **The bell rings.** Bilingual notes (Tamil + English, KaTeX formulas, key terms, homework) are drafted from
-   what she actually said. She reviews, edits by voice if needed, and taps **Publish**.
-4. **Arjun, home sick**, gets the notes, a Tamil voice summary, the homework and a 3-question catch-up quiz
-   within seconds. His father hears, in Tamil: *"Arjun was absent today… Ask him: which side is the longest?"*
+1. **Ma'am clips on a ₹400 mic and presses ON** (phone in her pocket, or the smart board). She taps Arjun as
+   absent (once a day; everyone else is present) and teaches Pythagoras in Tanglish, facing the board.
+2. **The bell rings.** Notes in Tamil + English (KaTeX formulas, key terms, homework) are written from what she
+   actually said and go out automatically (or after her review, if she prefers).
+3. **Arjun's father**, who can't read, opens the app: one big ▶ on the first screen. He hears, in Tamil, what Arjun
+   missed and a question to ask him. A Bengali or Marathi family in the same class gets it in their language.
+4. **Evening, at home:** Arjun replays the hypotenuse part of the lecture and taps **"I didn't get this"**, says his
+   doubt in Tanglish, and gets an answer as a Revise box in his notes. Next morning ma'am sees
+   *"5 students: which side is the hypotenuse? (11:15)"*, with that part of her lecture to replay. No names.
 5. **Kavya explains it back** out loud in Tanglish. She's graded on meaning: ✓ right-angled, ✓ a²+b²=c²,
    ✗ *c must be the hypotenuse*. A **Revise this** box appears in her notes at the exact point.
 6. **"Make 5 questions on Pythagoras, 2 easy and 3 hard, in Tamil and English."** The class takes the quiz, and the
@@ -74,6 +87,23 @@ Single-origin mode (what the deploy runs): `cd frontend && npm run build`, then 
 
 `/dev/voice` shows the live provider chain and a log of every speech and LLM call (provider, requested vs
 detected language, Wispr `total_time`, round trip, fallbacks).
+
+## Languages (all 22 scheduled Indian languages + English)
+One registry, `backend/app/langs.py` (generated into `frontend/src/lib/langs.ts`), drives everything:
+- **Speech-to-text per language:** Wispr first only where its help docs confirm the language (English, Hindi /
+  Hinglish, Tamil, Bengali, Urdu; at most one "must select" language per request); **Sarvam `saaras:v4`** first
+  for the rest (it covers all 22); Groq Whisper only for languages Whisper knows; then the offline mock.
+- **Voice notes:** Sarvam Bulbul (11 languages) → Edge neural voices → a nearby language's voice (e.g. Konkani →
+  Marathi, Sindhi → Urdu, labelled) → the phone's own voice. Never an English voice reading Indian text.
+- **Notes:** written in the class languages + English at the bell; any other family language is translated the
+  first time it's opened and cached (needs an LLM key; offline it shows English).
+- **Pickers:** big tiles in each language's own script with a 🔊 that says the name; fonts for every script and
+  right-to-left layout for Urdu, Kashmiri and Sindhi.
+
+## Recording without holding the phone
+"How will you record?": a wired clip-on mic (recommended, ₹300–800, teacher can face the board), Bluetooth
+earphones, the smart board / class PC, or the phone on the table (warned if too far). The app remembers the mic,
+prefers a plugged-in one, has a 5-second mic check, and shows "we can barely hear you" if the level stays low.
 
 ## How Wispr Flow is used
 - **One entry point.** Everything calls `backend/app/voice/router.py::transcribe(audio, purpose, speaker)`.
@@ -115,7 +145,7 @@ filter · role-based access on the server. Details in [docs/privacy.md](docs/pri
 
 ## Tests
 ```bash
-cd backend && uv run pytest        # 47 tests: context recipes, audio, quality checks, provider fallback,
+cd backend && uv run pytest        # 62 tests: context recipes, audio, quality checks, provider fallback,
                                    # 413 split, Wispr request shape, LLM schema/retry, full flows
 ```
 

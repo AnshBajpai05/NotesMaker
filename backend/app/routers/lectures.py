@@ -80,12 +80,31 @@ async def teacher_lectures(user: User = Depends(current_user), session: Session 
     return [lecture_dict(session, lec, with_segments=False) for lec in rows]
 
 
+@router.get("/teacher/doubts")
+async def teacher_doubts(user: User = Depends(current_user), session: Session = Depends(get_session)) -> list[dict]:
+    """Doubts students asked at home on the notes, grouped per lecture (anonymous: no names)."""
+    require_role(user, "teacher")
+    lecture_ids = {d.lecture_id for d in session.exec(select(Doubt).where(Doubt.flagged == False))}  # noqa: E712
+    out = []
+    for lec in session.exec(select(Lecture).where(Lecture.teacher_id == user.id).order_by(Lecture.started_at.desc()).limit(30)):  # type: ignore[union-attr]
+        if lec.id not in lecture_ids:
+            continue
+        note = session.exec(select(Note).where(Note.lecture_id == lec.id)).first()
+        section = session.get(Section, lec.section_id)
+        view = doubts.confusion(session, lec)
+        out.append({"lecture_id": lec.id, "note_id": note.id if note else None, "section": section.name if section else "",
+                    "subject": lec.subject, "title": (note.content or {}).get("title") if note else None,
+                    "started_at": iso(lec.started_at), "total": view["total"], "clusters": view["clusters"],
+                    "recent": view["recent"]})
+    return out
+
+
 @router.get("/lectures/{lecture_id}")
 async def get_lecture(lecture_id: str, user: User = Depends(current_user), session: Session = Depends(get_session)) -> dict:
     lec = get_or_404(session, Lecture, lecture_id)
     ensure_lecture_access(session, user, lec)
-    data = lecture_dict(session, lec, with_segments=user.role == "teacher")
-    if user.role != "teacher":
+    data = lecture_dict(session, lec, with_segments=user.role in ("teacher", "principal"))
+    if user.role not in ("teacher", "principal"):
         data["note"] = data["note"] if data["note"] and data["note"]["status"] == "published" else None
     return data
 
@@ -119,9 +138,32 @@ async def segment_audio(lecture_id: str, seq: int, user: User = Depends(current_
         raise HTTPException(404, "Not available")
     seg = session.exec(select(TranscriptSegment).where(TranscriptSegment.lecture_id == lecture_id,
                                                        TranscriptSegment.seq == seq)).first()
+    if seg and seg.replay_path and Path(seg.replay_path).exists():
+        return FileResponse(seg.replay_path, media_type="audio/ogg")
     if not seg or not seg.audio_path or not Path(seg.audio_path).exists():
         raise HTTPException(404, "Audio was deleted after transcription (privacy setting)")
     return FileResponse(seg.audio_path, media_type="audio/wav")
+
+
+@router.get("/lectures/{lecture_id}/moment")
+async def lecture_moment(lecture_id: str, ms: int = 0, user: User = Depends(current_user),
+                         session: Session = Depends(get_session)) -> dict:
+    """"Play this part": which recorded segment covers this moment, and where in it to start."""
+    lec = get_or_404(session, Lecture, lecture_id)
+    ensure_lecture_access(session, user, lec)
+    if user.role in ("student", "parent") and lec.status != "published":
+        raise HTTPException(404, "Not available")
+    segs = list(session.exec(select(TranscriptSegment).where(TranscriptSegment.lecture_id == lecture_id)
+                             .order_by(TranscriptSegment.seq)))
+    playable = [s for s in segs if (s.replay_path and Path(s.replay_path).exists())
+                or (s.audio_path and Path(s.audio_path).exists())]
+    if not playable:
+        return {"available": False}
+    seg = next((s for s in playable if s.offset_ms <= ms < s.offset_ms + s.duration_ms), None)
+    seg = seg or min(playable, key=lambda s: abs(s.offset_ms - ms))
+    return {"available": True, "url": f"/api/lectures/{lecture_id}/segments/{seg.seq}/audio",
+            "start_s": max(0, (ms - seg.offset_ms) / 1000), "seq": seg.seq,
+            "next": [f"/api/lectures/{lecture_id}/segments/{s.seq}/audio" for s in playable if s.seq > seg.seq][:3]}
 
 
 @router.post("/lectures/{lecture_id}/end")

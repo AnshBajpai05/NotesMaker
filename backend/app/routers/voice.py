@@ -34,7 +34,14 @@ async def transcribe(audio: UploadFile | None = File(None), purpose: str = Form(
         p = Purpose(purpose)
     except ValueError as e:
         raise HTTPException(400, f"Unknown purpose {purpose}") from e
-    if user.role not in PURPOSE_ROLES[p]:
+    allowed = PURPOSE_ROLES[p]
+    if user.role == "parent" and "student" in allowed and "parent" not in allowed:
+        from app.auth import as_student
+
+        user = as_student(session, user)  # family app: the child speaks on the parent's phone
+    elif user.role == "principal" and "teacher" in allowed:
+        pass  # a principal is a teacher with admin rights
+    elif user.role not in allowed:
         raise HTTPException(403, f"{user.role} accounts can't use {purpose}")
     data = await audio.read() if audio else None
     utt, tr = await transcribe_to_utterance(session, user, p, data, context_ref, x_mock_fixture or mock_fixture)

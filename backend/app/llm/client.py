@@ -38,6 +38,11 @@ LANG_LABEL = {
     "kn": "Kannada (Kannada script)",
     "ml": "Malayalam (Malayalam script)",
 }
+# Every other language in the registry (22 scheduled Indian languages + English).
+from app import langs as _langs  # noqa: E402
+
+for _l in _langs.LANGS:
+    LANG_LABEL.setdefault(_l.code, f"{_l.name_en} ({_l.script} script{', right to left' if _l.rtl else ''})")
 
 
 class LlmError(Exception):

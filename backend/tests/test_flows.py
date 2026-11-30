@@ -59,7 +59,11 @@ async def test_full_lecture_to_catchup(client):
     assert r.status_code == 200
     data = await wait_status(client, lid, "draft", T)
     assert len(data["segments"]) == 12 and all(s["status"] == "done" for s in data["segments"])
-    assert all(not s["has_audio"] for s in data["segments"])  # raw audio deleted (retention 0)
+    with new_session() as sess:  # raw WAV deleted (retention 0); only the compressed teacher replay is kept
+        from app.models import TranscriptSegment as _TS
+
+        segs = list(sess.exec(select(_TS).where(_TS.lecture_id == lid)))
+        assert all(sg.audio_path is None for sg in segs)
     draft = (await client.get(f"/api/lectures/{lid}/draft", headers=T)).json()
     content = draft["content"]
     assert content["title"]["ta"] and content["title"]["en"]

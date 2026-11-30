@@ -33,7 +33,7 @@ def segment_dict(s: TranscriptSegment) -> dict:
     return {"id": s.id, "seq": s.seq, "offset_ms": s.offset_ms, "duration_ms": s.duration_ms, "text": s.text,
             "status": s.status, "provider": s.provider, "provider_latency_ms": s.provider_latency_ms,
             "roundtrip_ms": s.roundtrip_ms, "detected_language": s.detected_language, "error": s.error,
-            "has_audio": bool(s.audio_path and Path(s.audio_path).exists())}
+            "has_audio": bool((s.audio_path and Path(s.audio_path).exists()) or (s.replay_path and Path(s.replay_path).exists()))}
 
 
 def start_lecture(session: Session, teacher: User, section_id: str, chapter_id: str | None, subject: str,
@@ -162,6 +162,15 @@ async def transcribe_segment(segment_id: str, mock_fixture: str | None = None) -
         seg.text, seg.detected_language, seg.provider = tr.text, tr.detected_language, tr.provider
         seg.provider_request_id, seg.provider_latency_ms, seg.roundtrip_ms = tr.provider_request_id, tr.provider_latency_ms, tr.roundtrip_ms
         seg.status, seg.error = "done", None
+        if get_settings().lecture_audio_retention_days > 0 and not seg.replay_path:
+            from app.voice.audio import compress_for_replay
+
+            ogg = str(Path(seg.audio_path).with_suffix(".ogg"))
+            try:
+                if await asyncio.to_thread(compress_for_replay, seg.audio_path, ogg):
+                    seg.replay_path = ogg
+            except Exception:  # noqa: BLE001 - replay is a nice-to-have; never fail the transcript
+                log.warning("could not keep replay audio for segment %s", seg.id)
         if get_settings().audio_retention_hours <= 0:
             Path(seg.audio_path).unlink(missing_ok=True)
             seg.audio_path = None

@@ -9,6 +9,9 @@ export type AppConfig = {
   tts_chain: string[];
   wispr_configured: boolean;
   audio_retention_hours: number;
+  lecture_audio_retention_days?: number;
+  school_name?: string | null;
+  stt_active?: string;
 };
 
 type Ctx = {
@@ -94,5 +97,7 @@ export function MeProvider({ children }: { children: ReactNode }) {
 export const useMe = () => useContext(MeCtx);
 
 export function homePath(role: Me["role"] | undefined): string {
-  return role === "teacher" ? "/teacher" : role === "student" || role === "parent" ? "/portal" : role === "principal" ? "/principal" : "/";
+  // Three roles: teachers and the principal (a teacher with admin rights) share the teacher app;
+  // families (parent + child on one phone) get the family app.
+  return role === "teacher" || role === "principal" ? "/teacher" : role === "student" || role === "parent" ? "/portal" : "/";
 }

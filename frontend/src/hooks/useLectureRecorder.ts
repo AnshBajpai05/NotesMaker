@@ -16,6 +16,9 @@ export function useLectureRecorder(opts: { minS: number; maxS: number }) {
   const [segments, setSegments] = useState(0);
   const [pending, setPending] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  /** true when the teacher has been hard to hear for 20 s (phone too far, mic not clipped on) */
+  const [tooQuiet, setTooQuiet] = useState(false);
+  const lastLoud = useRef(0);
   const mic = useRef<MicHandle | null>(null);
   const seg = useRef<Segmenter | null>(null);
   const lock = useRef<{ release: () => Promise<void> } | null>(null);
@@ -39,8 +42,12 @@ export function useLectureRecorder(opts: { minS: number; maxS: number }) {
         opts.maxS,
       );
       let lastLevel = 0;
+      lastLoud.current = performance.now();
       s.onLevel = (r) => {
         const now = performance.now();
+        if (r > 0.02) lastLoud.current = now; // a voice at a normal distance is well above this
+        const quiet = now - lastLoud.current > 20000;
+        setTooQuiet((q) => (q === quiet ? q : quiet));
         if (now - lastLevel > 120) {
           lastLevel = now;
           setLevel(Math.min(1, r * 6));
@@ -73,11 +80,12 @@ export function useLectureRecorder(opts: { minS: number; maxS: number }) {
     setSegments(total);
     setRecording(false);
     setLevel(0);
+    setTooQuiet(false);
     await lock.current?.release().catch(() => {});
     lock.current = null;
     return total;
   }, []);
 
   useEffect(() => () => void mic.current?.close(), []);
-  return { recording, elapsed, level, segments, pending, error, start, stop };
+  return { recording, elapsed, level, segments, pending, error, tooQuiet, start, stop };
 }

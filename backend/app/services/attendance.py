@@ -1,4 +1,6 @@
-"""Voice attendance (4.6): "All present except Ravi and Meena" -> confirm chips -> register."""
+"""Attendance, once a day per section: everyone is present by default; the teacher taps the absentees or
+holds the mic and reads their names ("Ravi and Meena absent"). Later periods that day reuse it, so
+absentees get the catch-up for every class they missed."""
 
 from __future__ import annotations
 
@@ -47,11 +49,28 @@ def confirm(session: Session, lecture: Lecture, absent_ids: list[str], source: s
     return result
 
 
+def day_rows(session: Session, section_id: str, date: str | None) -> dict[str, Attendance]:
+    """The day's register for a section: the latest row per student from any period that day."""
+    if not date:
+        return {}
+    rows = session.exec(select(Attendance).where(Attendance.section_id == section_id, Attendance.date == date))
+    out: dict[str, Attendance] = {}
+    for a in rows:
+        prev = out.get(a.student_id)
+        if prev is None or (a.period or 0) >= (prev.period or 0):
+            out[a.student_id] = a
+    return out
+
+
 def register(session: Session, lecture: Lecture) -> dict[str, Any]:
     rows = {a.student_id: a for a in session.exec(select(Attendance).where(Attendance.lecture_id == lecture.id))}
+    from_today = False
+    if not rows:
+        rows = day_rows(session, lecture.section_id, lecture.date)
+        from_today = bool(rows)
     roster = section_students(session, lecture.section_id)
     students = [{"id": s.id, "first_name": s.first_name, "last_name": s.last_name,
                  "status": rows[s.id].status if s.id in rows else None} for s in roster]
-    return {"taken": bool(rows), "students": students,
+    return {"taken": bool(rows), "from_today": from_today, "students": students,
             "absent": [s for s in students if s["status"] == "absent"],
             "present_count": sum(1 for s in students if s["status"] == "present"), "total": len(students)}

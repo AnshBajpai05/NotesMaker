@@ -11,7 +11,6 @@ import CircularPage from "./pages/principal/Circular";
 import PrincipalHome from "./pages/principal/PrincipalHome";
 import Ask from "./pages/student/Ask";
 import ExplainBack from "./pages/student/ExplainBack";
-import LiveDoubt from "./pages/student/LiveDoubt";
 import NotePage from "./pages/student/NotePage";
 import TakeQuiz from "./pages/student/TakeQuiz";
 import TeachAmma from "./pages/student/TeachAmma";
@@ -22,18 +21,19 @@ import { Gradebook, NotesLibrary, TeacherHomework, TeacherStudents } from "./pag
 import QuizMaker from "./pages/teacher/QuizMaker";
 import TeacherHome from "./pages/teacher/TeacherHome";
 
-function RequireRole({ roles, children }: { roles: string[]; children: React.ReactNode }) {
+function RequireRole({ roles, children, admin }: { roles: string[]; children: React.ReactNode; admin?: boolean }) {
   const { me, loading } = useMe();
   const loc = useLocation();
   if (loading) return <div className="grid min-h-dvh place-items-center"><Spinner /></div>;
   if (!me) return <Navigate to="/" replace state={{ from: loc.pathname }} />;
-  if (!roles.includes(me.role)) return <Navigate to={homePath(me.role)} replace />;
+  if (!roles.includes(me.role) || (admin && me.role !== "principal" && !me.is_admin)) return <Navigate to={homePath(me.role)} replace />;
   return <>{children}</>;
 }
 
-const T = (el: React.ReactNode) => <RequireRole roles={["teacher"]}>{el}</RequireRole>;
+// Three roles: teacher, principal (= teacher with admin rights), family (parent + child on one phone).
+const T = (el: React.ReactNode) => <RequireRole roles={["teacher", "principal"]}>{el}</RequireRole>;
 const P = (el: React.ReactNode) => <RequireRole roles={["student", "parent"]}>{el}</RequireRole>;
-const S = (el: React.ReactNode) => <RequireRole roles={["student"]}>{el}</RequireRole>;
+const A = (el: React.ReactNode) => <RequireRole roles={["principal", "teacher"]} admin>{el}</RequireRole>;
 
 function Legacy({ to }: { to: string }) {
   const params = useParams();
@@ -65,22 +65,22 @@ export default function App() {
       <Route path="/portal/attendance" element={P(<PortalAttendance />)} />
       <Route path="/portal/timetable" element={P(<PortalTimetable />)} />
       <Route path="/portal/notices" element={P(<PortalNotices />)} />
-      <Route path="/portal/messages" element={<RequireRole roles={["parent"]}><ParentHome /></RequireRole>} />
-      <Route path="/portal/practice" element={S(<PortalPractice />)} />
-      <Route path="/portal/explain" element={S(<ExplainBack />)} />
-      <Route path="/portal/teach-amma" element={S(<TeachAmma />)} />
-      <Route path="/portal/ask" element={S(<Ask />)} />
-      <Route path="/portal/quiz/:id" element={S(<TakeQuiz />)} />
-      <Route path="/portal/live/:id" element={S(<LiveDoubt />)} />
+      <Route path="/portal/messages" element={P(<ParentHome />)} />
+      <Route path="/portal/practice" element={P(<PortalPractice />)} />
+      <Route path="/portal/explain" element={P(<ExplainBack />)} />
+      <Route path="/portal/teach-amma" element={P(<TeachAmma />)} />
+      <Route path="/portal/ask" element={P(<Ask />)} />
+      <Route path="/portal/quiz/:id" element={P(<TakeQuiz />)} />
+      {/* live in-class doubts removed: doubts are asked at home on the notes ("I didn't get this") */}
+      <Route path="/portal/live/:id" element={<Navigate to="/portal" replace />} />
 
-      <Route path="/principal" element={<RequireRole roles={["principal"]}><PrincipalHome /></RequireRole>} />
-      <Route path="/principal/circular" element={<RequireRole roles={["principal"]}><CircularPage /></RequireRole>} />
+      <Route path="/principal" element={A(<PrincipalHome />)} />
+      <Route path="/principal/circular" element={A(<CircularPage />)} />
 
       {/* old URLs */}
       <Route path="/student" element={<Navigate to="/portal" replace />} />
       <Route path="/student/notes" element={<Navigate to="/portal/notes" replace />} />
       <Route path="/student/notes/:noteId" element={<Legacy to="/portal/notes/:noteId" />} />
-      <Route path="/student/live/:id" element={<Legacy to="/portal/live/:id" />} />
       <Route path="/student/quiz/:id" element={<Legacy to="/portal/quiz/:id" />} />
       <Route path="/student/explain" element={<Navigate to="/portal/explain" replace />} />
       <Route path="/student/teach-amma" element={<Navigate to="/portal/teach-amma" replace />} />

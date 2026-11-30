@@ -1,5 +1,5 @@
-"""Login. Staff: staff ID + password. Students & parents: the parent's phone number + OTP, then pick
-the profile (the child, or the parent themself). SMS is not wired on the free tier: in DEMO_MODE the
+"""Login. Staff: staff ID + password. Families: the parent's phone number + OTP, straight into the family
+app (the child uses the same phone and login; no profile picker). SMS is not wired on the free tier: in DEMO_MODE the
 OTP is returned to the client (shown as a "demo SMS"); otherwise it is only logged server-side."""
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from app.school import normalize_phone, verify_password
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 log = logging.getLogger("notesmate.auth")
-SESSION_DAYS = 30
+SESSION_DAYS = 90  # families stay logged in on their phone
 
 
 def _new_session(session: Session, user_id: str | None, phone: str | None = None, minutes: int | None = None) -> str:
@@ -114,9 +114,24 @@ async def otp_verify(body: OtpVerify, session: Session = Depends(get_session)) -
     otp.used = True
     session.add(otp)
     session.commit()
-    people = _family(session, phone)
-    ticket = _new_session(session, None, phone=phone, minutes=10)
-    return {"ticket": ticket, "profiles": [_brief(session, u) for u in people]}
+    parent = next((u for u in _family(session, phone) if u.role == "parent"), None)
+    if not parent:
+        raise HTTPException(404, "This number isn't registered with the school. Ask the class teacher to add it.")
+    return {"token": _new_session(session, parent.id, phone=phone), "user": _brief(session, parent)}
+
+
+class SwitchChild(BaseModel):
+    parent_id: str
+
+
+@router.post("/switch-child")
+async def switch_child(body: SwitchChild, request: Request, user: User = Depends(current_user),
+                       session: Session = Depends(get_session)) -> dict:
+    """A family with two children at the school: same phone, one parent row per child."""
+    target = session.get(User, body.parent_id)
+    if user.role != "parent" or not target or target.role != "parent" or not user.phone or target.phone != user.phone:
+        raise HTTPException(403, "That child isn't linked to this number")
+    return {"token": _new_session(session, target.id, phone=user.phone), "user": _brief(session, target)}
 
 
 class Choose(BaseModel):

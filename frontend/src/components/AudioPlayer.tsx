@@ -17,7 +17,28 @@ export function AudioPlayer({ url, text, lang, size = "md", label, onPlay, class
 }) {
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [slow, setSlow] = useState(() => {
+    try {
+      return localStorage.getItem("nm_slow_voice") === "1";
+    } catch {
+      return false;
+    }
+  });
   const audio = useRef<HTMLAudioElement | null>(null);
+  const rate = slow ? 0.75 : 1;
+  useEffect(() => {
+    if (audio.current) audio.current.playbackRate = rate;
+  }, [rate]);
+  function toggleSlow() {
+    setSlow((v) => {
+      try {
+        localStorage.setItem("nm_slow_voice", v ? "0" : "1");
+      } catch {
+        /* storage blocked */
+      }
+      return !v;
+    });
+  }
 
   useEffect(() => () => stop(), []);
 
@@ -43,14 +64,15 @@ export function AudioPlayer({ url, text, lang, size = "md", label, onPlay, class
           setProgress(0);
         };
       }
+      audio.current.playbackRate = rate;
       void audio.current.play().catch(() => setPlaying(false));
       setPlaying(true);
     } else if ("speechSynthesis" in window) {
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = SPEECH_LANG[lang] ?? "en-IN";
-      const v = window.speechSynthesis.getVoices().find((x) => x.lang.toLowerCase().startsWith(u.lang.toLowerCase().slice(0, 2)));
+      if (SPEECH_LANG[lang]) u.lang = SPEECH_LANG[lang];
+      const v = u.lang ? window.speechSynthesis.getVoices().find((x) => x.lang.toLowerCase().startsWith(u.lang.toLowerCase().slice(0, 2))) : undefined;
       if (v) u.voice = v;
-      u.rate = 0.95;
+      u.rate = slow ? 0.7 : 0.95;
       u.onend = () => setPlaying(false);
       u.onerror = () => setPlaying(false);
       window.speechSynthesis.cancel();
@@ -83,6 +105,12 @@ export function AudioPlayer({ url, text, lang, size = "md", label, onPlay, class
             </div>
           )}
         </div>
+      )}
+      {size !== "sm" && (
+        <button onClick={toggleSlow} aria-pressed={slow} aria-label="Slower"
+          className={cx("shrink-0 rounded-full px-2.5 py-1.5 text-xs font-bold ring-1 ring-line", slow ? "bg-marigold text-ink" : "bg-white text-ink-soft")}>
+          🐢 {slow ? "0.75×" : "1×"}
+        </button>
       )}
     </div>
   );

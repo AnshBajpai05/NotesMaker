@@ -37,6 +37,16 @@ async def _retention_loop() -> None:
                             seg.audio_path = None
                             session.add(seg)
                     session.commit()
+            days = get_settings().lecture_audio_retention_days
+            cutoff = time.time() - days * 86400
+            with new_session() as session:
+                for seg in session.exec(select(TranscriptSegment).where(TranscriptSegment.replay_path != None)):  # noqa: E711
+                    p = Path(seg.replay_path or "")
+                    if not p.exists() or p.stat().st_mtime < cutoff:
+                        p.unlink(missing_ok=True)
+                        seg.replay_path = None
+                        session.add(seg)
+                session.commit()
         except Exception:  # noqa: BLE001
             log.exception("retention sweep failed")
         await asyncio.sleep(600)

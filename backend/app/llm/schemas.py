@@ -168,3 +168,13 @@ class ParentQuestionOut(BaseModel):
 
 class WeeklyParentOut(BaseModel):
     text: ML
+
+
+# ---- translate_note (notes on demand in a family's language) -------------------------------------------
+class TranslatedText(BaseModel):
+    key: str = Field(description="The key exactly as given in the input")
+    text: str = Field(description="The text fully written in the target language")
+
+
+class TranslateOut(BaseModel):
+    items: list[TranslatedText]

@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from app import langs
 from app.config import get_settings
 from app.db import new_session
 from app.models import VoiceLog
@@ -65,10 +66,27 @@ def _sem() -> asyncio.Semaphore:
     return _semaphore
 
 
-def _parse_chain(value: str) -> list[str]:
+# Languages OpenAI Whisper (Groq) can transcribe, among ours.
+WHISPER_LANGS = {"en", "hi", "bn", "ta", "te", "mr", "gu", "kn", "ml", "ur", "pa", "as", "ne", "sa", "sd"}
+
+
+def auto_order(lang: str | None) -> list[str]:
+    """Default provider order per language (app/langs.py): Wispr first only where Wispr is known to
+    handle the language; Sarvam (all 22 scheduled languages) first everywhere else; Groq Whisper only
+    for languages Whisper knows."""
+    code = langs.ensure(lang) if lang else None
+    order = list(REAL_ORDER) if (code is None or langs.wispr_supported(code)) else ["sarvam", "wispr", "groq"]
+    if code and not langs.wispr_supported(code):
+        order.remove("wispr")
+    if code and code not in WHISPER_LANGS:
+        order.remove("groq")
+    return order
+
+
+def _parse_chain(value: str, lang: str | None = None) -> list[str]:
     value = (value or "").strip().lower()
     if not value or value == "auto":
-        chain = [p for p in REAL_ORDER if PROVIDERS[p].available()]
+        chain = [p for p in auto_order(lang) if PROVIDERS[p].available()]
         return chain or ["mock"]
     return [p.strip() for p in value.split(",") if p.strip() in PROVIDERS]
 
@@ -76,12 +94,12 @@ def _parse_chain(value: str) -> list[str]:
 def chain_for(lang: str | None) -> list[str]:
     s = get_settings()
     override = s.stt_chain_override(lang)
-    chain = _parse_chain(override) if override else _parse_chain(s.stt_provider_chain_default)
+    chain = _parse_chain(override, lang) if override else _parse_chain(s.stt_provider_chain_default, lang)
     return chain or ["mock"]
 
 
 def active_chain_summary() -> dict[str, list[str]]:
-    return {lang: chain_for(lang) for lang in ("en", "ta", "hi")}
+    return {code: chain_for(code) for code in langs.CODES}
 
 
 async def _call_with_retry(provider, wav: bytes, language: list[str], ctx: dict, extra: TranscribeExtra) -> ProviderResult:
@@ -167,10 +185,17 @@ async def transcribe(wav_bytes: bytes, purpose: Purpose, speaker: User,
         if not provider.available():
             attempts.append({"provider": name, "status": "skipped", "reason": "not configured"})
             continue
+        call_language = language
+        if name == "wispr":
+            # Wispr: one "must select" language per request, and only languages it's known to handle.
+            call_language = langs.wispr_language_list(language) if language else language
+            if language and not call_language:
+                attempts.append({"provider": name, "status": "skipped", "reason": "language not supported by Wispr"})
+                continue
         first_available = first_available or name
         t_call = time.perf_counter()
         try:
-            res = await _transcribe_one(provider, wav, language, ctx, extra)
+            res = await _transcribe_one(provider, wav, call_language, ctx, extra)
         except ProviderUnavailable as e:
             attempts.append({"provider": name, "status": "skipped", "reason": str(e)})
             continue

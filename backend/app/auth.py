@@ -41,9 +41,33 @@ def current_user(request: Request, session: Session = Depends(get_session)) -> U
     return user
 
 
+def has_role(user: User, *roles: str) -> bool:
+    """Three roles in the product: teacher, principal (= a teacher with admin rights) and family.
+    A principal can do everything a teacher can; a teacher with `is_admin` can do principal things."""
+    if user.role in roles:
+        return True
+    if "teacher" in roles and user.role == "principal":
+        return True
+    if "principal" in roles and user.role == "teacher" and user.is_admin:
+        return True
+    return False
+
+
 def require_role(user: User, *roles: str) -> None:
-    if user.role not in roles:
+    if not has_role(user, *roles):
         raise HTTPException(403, f"This needs a {' or '.join(roles)} account")
+
+
+def as_student(session: Session, user: User) -> User:
+    """The family app: the child uses the parent's phone and login. Student actions (explain-back,
+    quizzes, doubts, revise boxes) done from a parent login are recorded for that parent's child."""
+    if user.role == "student":
+        return user
+    if user.role == "parent" and user.child_id:
+        child = session.get(User, user.child_id)
+        if child and child.role == "student":
+            return child
+    raise HTTPException(403, "This needs a family account")
 
 
 def can_view_student(session: Session, viewer: User, student: User) -> bool:
@@ -64,7 +88,7 @@ def ensure_can_view_student(session: Session, viewer: User, student: User) -> No
 
 
 def teaches_section(session: Session, teacher: User, section_id: str) -> bool:
-    if teacher.role != "teacher":
+    if teacher.role not in ("teacher", "principal"):
         return False
     if teacher.section_id == section_id:
         return True
@@ -74,7 +98,7 @@ def teaches_section(session: Session, teacher: User, section_id: str) -> bool:
 
 def ensure_lecture_access(session: Session, user: User, lecture: Lecture, *, write: bool = False) -> None:
     """Teachers of the section read/write; students of the section read; principals read."""
-    if user.role == "teacher" and teaches_section(session, user, lecture.section_id):
+    if user.role in ("teacher", "principal") and teaches_section(session, user, lecture.section_id):
         return
     if write:
         raise HTTPException(403, "Only the class teacher can change this lecture")

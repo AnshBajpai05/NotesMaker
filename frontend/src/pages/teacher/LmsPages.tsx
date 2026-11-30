@@ -42,7 +42,7 @@ export function NotesLibrary() {
   useEffect(() => void get<Lecture[]>("/api/teacher/lectures").then(setLectures), []);
   return (
     <Shell wide>
-      <PageTitle title="Notes" sub="Every class NotesMaker recorded, with its bilingual notes." />
+      <PageTitle title="Notes" sub="Every class you recorded, with its notes." />
       {!lectures ? <Loading /> : lectures.length === 0 ? <Empty>Press ON in a period and the notes appear here.</Empty> : (
         <div className="space-y-2">
           {lectures.map((l) => (

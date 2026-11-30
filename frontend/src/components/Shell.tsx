@@ -2,56 +2,56 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { onPending } from "../audio/offlineQueue";
 import { patch } from "../lib/api";
-import { LANG_LABEL } from "../lib/i18n";
+import { LANG_LABEL, speakWithPhone, ui } from "../lib/i18n";
 import { useMe } from "../lib/me";
 import { Bell, Book, Calendar, Chart, Check, ClipboardList, Heart, Home, Mic, Power, School, Send, Sparkle, Trophy, Users, WifiOff, X } from "./icons";
+import { LanguagePicker } from "./LanguagePicker";
 import { cx } from "./ui";
 
 type Item = { to: string; label: string; icon: ReactNode };
 
-const NAV: Record<string, Item[]> = {
-  teacher: [
-    { to: "/teacher", label: "Today", icon: <Power size={20} /> },
-    { to: "/teacher/notes", label: "Notes", icon: <Book size={20} /> },
-    { to: "/teacher/homework", label: "Homework", icon: <ClipboardList size={20} /> },
-    { to: "/teacher/grades", label: "Gradebook", icon: <Trophy size={20} /> },
-    { to: "/teacher/students", label: "Students", icon: <Users size={20} /> },
-    { to: "/teacher/dashboard", label: "Understanding", icon: <Chart size={20} /> },
-    { to: "/teacher/quiz", label: "Quiz by voice", icon: <Mic size={20} /> },
-  ],
-  student: [
-    { to: "/portal", label: "Home", icon: <Home size={20} /> },
-    { to: "/portal/notes", label: "Notes", icon: <Book size={20} /> },
-    { to: "/portal/homework", label: "Homework", icon: <ClipboardList size={20} /> },
-    { to: "/portal/grades", label: "Grades", icon: <Trophy size={20} /> },
-    { to: "/portal/attendance", label: "Attendance", icon: <Check size={20} /> },
-    { to: "/portal/timetable", label: "Timetable", icon: <Calendar size={20} /> },
-    { to: "/portal/practice", label: "Practice", icon: <Sparkle size={20} /> },
-    { to: "/portal/notices", label: "Notices", icon: <Bell size={20} /> },
-  ],
-  parent: [
-    { to: "/portal", label: "Home", icon: <Home size={20} /> },
-    { to: "/portal/messages", label: "Voice notes", icon: <Heart size={20} /> },
-    { to: "/portal/notes", label: "Notes", icon: <Book size={20} /> },
-    { to: "/portal/homework", label: "Homework", icon: <ClipboardList size={20} /> },
-    { to: "/portal/grades", label: "Grades", icon: <Trophy size={20} /> },
-    { to: "/portal/attendance", label: "Attendance", icon: <Check size={20} /> },
-    { to: "/portal/timetable", label: "Timetable", icon: <Calendar size={20} /> },
-    { to: "/portal/notices", label: "Notices", icon: <Bell size={20} /> },
-  ],
-  principal: [
-    { to: "/principal", label: "School", icon: <School size={20} /> },
-    { to: "/principal/circular", label: "Voice circular", icon: <Send size={20} /> },
-  ],
-};
+const TEACHER_NAV: Item[] = [
+  { to: "/teacher", label: "Today", icon: <Power size={20} /> },
+  { to: "/teacher/notes", label: "Notes", icon: <Book size={20} /> },
+  { to: "/teacher/homework", label: "Homework", icon: <ClipboardList size={20} /> },
+  { to: "/teacher/students", label: "Students", icon: <Users size={20} /> },
+  { to: "/teacher/dashboard", label: "Doubts", icon: <Chart size={20} /> },
+  { to: "/teacher/quiz", label: "Quiz by voice", icon: <Mic size={20} /> },
+  { to: "/teacher/grades", label: "Gradebook", icon: <Trophy size={20} /> },
+];
+const ADMIN_NAV: Item[] = [
+  { to: "/principal", label: "School", icon: <School size={20} /> },
+  { to: "/principal/circular", label: "Voice circular", icon: <Send size={20} /> },
+];
+const FAMILY_NAV: Item[] = [
+  { to: "/portal", label: "Home", icon: <Home size={20} /> },
+  { to: "/portal/notes", label: "Notes", icon: <Book size={20} /> },
+  { to: "/portal/homework", label: "Homework", icon: <ClipboardList size={20} /> },
+  { to: "/portal/practice", label: "Practice", icon: <Sparkle size={20} /> },
+  { to: "/portal/messages", label: "Voice notes", icon: <Heart size={20} /> },
+  { to: "/portal/attendance", label: "Attendance", icon: <Check size={20} /> },
+  { to: "/portal/grades", label: "Grades", icon: <Trophy size={20} /> },
+  { to: "/portal/timetable", label: "Timetable", icon: <Calendar size={20} /> },
+  { to: "/portal/notices", label: "Notices", icon: <Bell size={20} /> },
+];
+const FAMILY_LABEL: Record<string, string> = { "/portal": "hello", "/portal/notes": "notes", "/portal/homework": "homework", "/portal/practice": "practice", "/portal/messages": "your_messages" };
+
+function navFor(role: string | undefined, isAdmin: boolean): Item[] {
+  if (role === "teacher" || role === "principal") return isAdmin ? [...TEACHER_NAV.slice(0, 4), ...ADMIN_NAV, ...TEACHER_NAV.slice(4)] : TEACHER_NAV;
+  if (role === "parent" || role === "student") return FAMILY_NAV;
+  return [];
+}
 
 export function Shell({ children, wide }: { children: ReactNode; wide?: boolean }) {
   const { me, refresh, logout } = useMe();
-  const nav = me ? NAV[me.role] ?? [] : [];
+  const family = me?.role === "parent" || me?.role === "student";
+  const nav = (me ? navFor(me.role, !!me.is_admin) : []).map((n) => (family && FAMILY_LABEL[n.to] && me
+    ? { ...n, label: n.to === "/portal" ? "🏠" : ui(FAMILY_LABEL[n.to], me.lang) } : n));
   const navigate = useNavigate();
   const [online, setOnline] = useState(navigator.onLine);
   const [pending, setPending] = useState(0);
   const [more, setMore] = useState(false);
+  const [picker, setPicker] = useState(false);
   useEffect(() => {
     const up = () => setOnline(true);
     const down = () => setOnline(false);
@@ -64,13 +64,58 @@ export function Shell({ children, wide }: { children: ReactNode; wide?: boolean 
       off();
     };
   }, []);
-  const roleLabel = me ? ({ teacher: "Teacher", student: `Class ${me.section?.name ?? ""}`, parent: `${me.relation ?? "Parent"} of ${me.child?.first_name ?? ""}`, principal: "Principal" } as const)[me.role] : "";
-  const canSwitchLang = me && (me.role === "student" || me.role === "parent");
+  const roleLabel = me ? ({ teacher: me.is_admin ? "Teacher · admin" : "Teacher", student: `Class ${me.section?.name ?? ""}`, parent: `Family of ${me.child?.first_name ?? ""}`, principal: "Principal" } as const)[me.role] : "";
+  const pickLang = async (code: string) => {
+    await patch("/api/me", { lang: code });
+    await refresh();
+    setPicker(false);
+  };
   const doLogout = async () => {
     await logout();
     navigate("/");
   };
   const mobileTabs = nav.length > 5 ? nav.slice(0, 4) : nav;
+  // Press-and-hold any button or link to hear what it says, in the family's language (for parents who can't read).
+  useEffect(() => {
+    if (!family || !me) return;
+    let timer: number | undefined;
+    let startX = 0;
+    let startY = 0;
+    const down = (e: PointerEvent) => {
+      const el = (e.target as HTMLElement | null)?.closest("button, a") as HTMLElement | null;
+      if (!el || el.closest("[data-hold]")) return;
+      startX = e.clientX;
+      startY = e.clientY;
+      timer = window.setTimeout(() => {
+        const text = (el.getAttribute("aria-label") || el.innerText || "").replace(/\s+/g, " ").trim();
+        if (!text) return;
+        const lang = el.closest("[lang]")?.getAttribute("lang") || me.lang;
+        speakWithPhone(text, lang);
+        const stop = (ev: Event) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+        };
+        el.addEventListener("click", stop, { capture: true, once: true });
+        window.setTimeout(() => el.removeEventListener("click", stop, { capture: true }), 800);
+      }, 650);
+    };
+    const cancel = () => window.clearTimeout(timer);
+    const move = (e: PointerEvent) => {
+      if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) cancel();
+    };
+    document.addEventListener("pointerdown", down);
+    document.addEventListener("pointerup", cancel);
+    document.addEventListener("pointercancel", cancel);
+    document.addEventListener("pointermove", move);
+    return () => {
+      cancel();
+      document.removeEventListener("pointerdown", down);
+      document.removeEventListener("pointerup", cancel);
+      document.removeEventListener("pointercancel", cancel);
+      document.removeEventListener("pointermove", move);
+    };
+  }, [family, me]);
+  const moreLabel = me ? ui("more", family ? me.lang : "en") : "More";
 
   return (
     <div className="min-h-dvh md:flex">
@@ -111,11 +156,11 @@ export function Shell({ children, wide }: { children: ReactNode; wide?: boolean 
             <div className="ml-auto flex items-center gap-2">
               {!online && <span className="inline-flex items-center gap-1 rounded-full bg-coral-soft px-2 py-0.5 text-[11px] font-bold text-coral"><WifiOff size={12} /> offline</span>}
               {pending > 0 && <span className="rounded-full bg-marigold-soft px-2 py-0.5 text-[11px] font-bold text-[#9a5b00]">{pending} waiting for network</span>}
-              {canSwitchLang && (
-                <select value={me!.lang} onChange={async (e) => { await patch("/api/me", { lang: e.target.value }); await refresh(); }}
-                  className="rounded-lg border border-line bg-white px-1.5 py-1 text-xs font-semibold" aria-label="Language">
-                  {["ta", "en", "hi"].map((l) => <option key={l} value={l}>{LANG_LABEL[l]}</option>)}
-                </select>
+              {me && (
+                <button onClick={() => setPicker(true)} aria-label="Language"
+                  className="flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-bold shadow-sm ring-1 ring-line" lang={me.lang}>
+                  🌐 {LANG_LABEL[me.lang] ?? me.lang}
+                </button>
               )}
               {me && (
                 <span className="flex items-center gap-2 rounded-full bg-white py-1 pl-1 pr-3 text-sm font-semibold shadow-sm ring-1 ring-line md:hidden">
@@ -141,12 +186,13 @@ export function Shell({ children, wide }: { children: ReactNode; wide?: boolean 
             ))}
             {nav.length > 5 && (
               <button onClick={() => setMore(true)} className="flex flex-1 flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-ink-soft">
-                <span className="text-lg leading-5">•••</span> More
+                <span className="text-lg leading-5">•••</span> {moreLabel}
               </button>
             )}
           </div>
         </nav>
       )}
+      {picker && me && <LanguagePicker value={me.lang} onPick={pickLang} onClose={() => setPicker(false)} />}
       {more && (
         <div className="fixed inset-0 z-40 bg-ink/40 md:hidden" onClick={() => setMore(false)}>
           <div className="absolute inset-x-0 bottom-0 animate-rise rounded-t-3xl bg-white p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]" onClick={(e) => e.stopPropagation()}>

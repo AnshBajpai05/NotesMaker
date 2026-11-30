@@ -27,8 +27,14 @@ log = logging.getLogger("notesmate.catchup")
 
 
 def absent_ids(session: Session, lecture_id: str) -> set[str]:
-    return {a.student_id for a in session.exec(select(Attendance).where(Attendance.lecture_id == lecture_id,
-                                                                        Attendance.status == "absent"))}
+    rows = list(session.exec(select(Attendance).where(Attendance.lecture_id == lecture_id)))
+    if not rows:  # attendance is taken once a day: reuse today's register for this section
+        lec = session.get(Lecture, lecture_id)
+        if lec:
+            from app.services.attendance import day_rows
+
+            rows = list(day_rows(session, lec.section_id, lec.date).values())
+    return {a.student_id for a in rows if a.status == "absent"}
 
 
 def _note_title(note: Note, lang: str) -> str:

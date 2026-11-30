@@ -1,20 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ConfusionMap } from "../../components/ConfusionMap";
-import { Check, Clock, Mic, Power, Send, Users, X } from "../../components/icons";
+import { MicSetup } from "../../components/MicSetup";
+import { Check, Clock, Mic, Power, Send, X } from "../../components/icons";
 import { ProviderBadge } from "../../components/ProviderBadge";
 import { Shell } from "../../components/Shell";
-import { Badge, Button, Card, cx, ErrorNote, SectionTitle, Spinner, useToast } from "../../components/ui";
+import { Badge, Button, Card, cx, ErrorNote, Spinner, useToast } from "../../components/ui";
 import { VoiceButton } from "../../components/VoiceButton";
 import { useLectureRecorder } from "../../hooks/useLectureRecorder";
 import { get, post, postForm } from "../../lib/api";
-import { mmss, pick } from "../../lib/i18n";
+import { LANG_LABEL, mmss, pick } from "../../lib/i18n";
 import { useMe } from "../../lib/me";
 import { useSSE } from "../../lib/sse";
-import type { Confusion, Lecture, ML, Segment, TranscribeMeta } from "../../lib/types";
+import type { Lecture, ML, Segment, TranscribeMeta } from "../../lib/types";
 
 type Parsed = { heard: string; absent: { id: string; first_name: string; last_name: string }[]; unmatched_names: string[]; needs_confirm: boolean; meta: TranscribeMeta | null; total: number };
-type Register = { taken: boolean; students: { id: string; first_name: string; last_name: string; status: string | null }[]; absent: { first_name: string }[]; present_count: number; total: number };
+type Register = { taken: boolean; from_today?: boolean; students: { id: string; first_name: string; last_name: string; status: string | null }[]; absent: { first_name: string }[]; present_count: number; total: number };
 
 export default function LiveClass() {
   const { id = "" } = useParams();
@@ -27,7 +27,7 @@ export default function LiveClass() {
   const [lecture, setLecture] = useState<Lecture | null>(null);
   const [segments, setSegments] = useState<Segment[]>([]);
   const [outline, setOutline] = useState<ML[]>([]);
-  const [confusion, setConfusion] = useState<Confusion | null>(null);
+  const [micSetup, setMicSetup] = useState(false);
   const [ending, setEnding] = useState(false);
   const [published, setPublished] = useState<{ note_id: string } | null>(null);
   const [delivered, setDelivered] = useState<{ done: number; total: number } | null>(null);
@@ -46,7 +46,6 @@ export default function LiveClass() {
     if (l.status !== "recording") setEnding(true);
     if (l.status === "published" && l.note) setPublished({ note_id: l.note.id });
     if (l.status === "draft") navigate(`/teacher/lecture/${id}`, { replace: true });
-    get<Confusion>(`/api/lectures/${id}/confusion`).then(setConfusion).catch(() => {});
   }, [id, navigate]);
   useEffect(() => void load(), [load]);
   useEffect(() => {
@@ -59,8 +58,6 @@ export default function LiveClass() {
     segment_done: (d: Segment) => setSegments((xs) => [...xs.filter((s) => s.seq !== d.seq), d].sort((a, b) => a.seq - b.seq)),
     segment_failed: (d) => setSegments((xs) => xs.map((s) => (s.seq === d.seq ? { ...s, status: "failed", error: d.error } : s))),
     outline: (d) => setOutline(d.headings),
-    doubt: () => get<Confusion>(`/api/lectures/${id}/confusion`).then(setConfusion),
-    clusters: (d: Confusion) => setConfusion(d),
     lecture_ended: () => setEnding(true),
     draft_ready: () => {
       if (lecture && !lecture.auto_publish) navigate(`/teacher/lecture/${id}`);
@@ -137,7 +134,7 @@ export default function LiveClass() {
               </>
             ) : (
               <>
-                <div className="font-bold">Period over. Writing Tamil + English notes…</div>
+                <div className="font-bold">Period over. Writing notes in {(lecture?.section?.lecture_langs ?? ["en"]).filter((l) => l !== "en").map((l) => LANG_LABEL[l] ?? l).concat("English").join(" + ")}…</div>
                 <div className="text-sm text-ink-soft">{sorted.filter((s) => s.status === "done").length}/{sorted.length} parts transcribed · {lecture?.auto_publish ? "they go to students automatically" : "you'll review them before they're sent"}</div>
               </>
             )}
@@ -152,11 +149,12 @@ export default function LiveClass() {
             <div className="flex items-center gap-4">
               <MicLevel level={rec.level} on={rec.recording} />
               <div className="flex-1">
-                <div className="font-bold">{rec.recording ? "NotesMaker is listening" : published ? "Notes sent" : ending ? "Recording finished" : "Microphone is off"}</div>
+                <div className="font-bold">{rec.recording ? "NotesMate is listening" : published ? "Notes sent" : ending ? "Recording finished" : "Microphone is off"}</div>
                 <div className="text-sm text-ink-soft">
                   {rec.recording ? `${rec.segments} part${rec.segments === 1 ? "" : "s"} sent · cuts at natural pauses · stops by itself at the bell` : published ? "Bilingual notes, a voice summary and parent voice notes went out at the bell." : ending ? "Notes are being written from the transcript." : "Press ON to record this class from this device."}
                 </div>
                 {rec.error && <ErrorNote>{rec.error}</ErrorNote>}
+                <button onClick={() => setMicSetup(true)} className="mt-1 text-xs font-semibold text-ink-2">🎙️ Mic setup &amp; 5-second check</button>
               </div>
               {!rec.recording && !ending && (
                 <Button onClick={() => rec.start(id)}><Power size={18} /> ON</Button>
@@ -164,6 +162,12 @@ export default function LiveClass() {
             </div>
           </Card>
 
+          {rec.recording && rec.tooQuiet && (
+            <Card className="border-marigold bg-marigold-soft p-4 text-sm">
+              <div className="font-extrabold text-[#9a5b00]">We can barely hear you</div>
+              Clip the mic on, or move the phone closer to where you're teaching. Recording continues.
+            </Card>
+          )}
           <Card className="p-4">
             <div className="mb-2 flex items-center justify-between">
               <h2 className="font-extrabold">Live transcript</h2>
@@ -182,7 +186,7 @@ export default function LiveClass() {
                 <div key={s.seq} className="animate-rise">
                   <div className="text-[11px] font-bold text-ink-soft">{mmss(s.offset_ms)}{s.duration_ms ? `–${mmss(s.offset_ms + s.duration_ms)}` : ""}</div>
                   {s.status === "done" ? (
-                    <p className="text-[15px] leading-relaxed" lang="ta">{s.text}</p>
+                    <p className="text-[15px] leading-relaxed" lang={s.detected_language ?? lecture?.section?.lecture_langs?.[0] ?? "en"}>{s.text}</p>
                   ) : s.status === "failed" ? (
                     <p className="text-sm text-coral">Couldn't transcribe this part. {s.error}</p>
                   ) : (
@@ -197,25 +201,14 @@ export default function LiveClass() {
 
         <div className="space-y-4">
           <Attendance lectureId={id} />
-          <Card className="p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-extrabold">Didn't Get It</h2>
-              <Badge tone="muted"><Users size={12} /> anonymous</Badge>
-            </div>
-            <ConfusionMap data={confusion} lang="ta" />
-            {confusion && confusion.recent.length > 0 && (
-              <>
-                <SectionTitle>Latest doubts</SectionTitle>
-                <ul className="space-y-1.5">
-                  {confusion.recent.slice(-4).reverse().map((d, i) => (
-                    <li key={i} className="rounded-lg bg-paper-2 px-2.5 py-1.5 text-[13px]" lang="ta"><span className="mr-1 font-bold text-ink-soft">{mmss(d.offset_ms)}</span>{d.text}</li>
-                  ))}
-                </ul>
-              </>
-            )}
+          <Card className="p-4 text-sm text-ink-soft">
+            <div className="mb-1 font-extrabold text-ink">Doubts come after class</div>
+            Students revise at home and tap <b>"I didn't get this"</b> on any part of the notes. You'll see them grouped by
+            moment under <Link to="/teacher/dashboard" className="font-semibold text-ink-2">Doubts</Link>, with that part of your lecture to replay.
           </Card>
         </div>
       </div>
+      {micSetup && <MicSetup onClose={() => setMicSetup(false)} />}
     </Shell>
   );
 }
@@ -236,6 +229,7 @@ function Attendance({ lectureId }: { lectureId: string }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [grid, setGrid] = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     get<Register>(`/api/lectures/${lectureId}/attendance`).then(setReg);
@@ -264,11 +258,23 @@ function Attendance({ lectureId }: { lectureId: string }) {
     setBusy(false);
   }
 
+  if (reg && !reg.taken && !open && !parsed) {
+    return (
+      <Card className="flex items-center gap-3 p-4">
+        <div className="flex-1">
+          <h2 className="font-extrabold">Attendance (once a day)</h2>
+          <div className="text-sm text-ink-soft">Everyone is present unless you mark them absent.</div>
+        </div>
+        <Button variant="secondary" onClick={() => { setAbsent(new Set()); setOpen(true); setGrid(true); }}>Mark absentees</Button>
+      </Card>
+    );
+  }
+
   if (reg?.taken && !parsed && !grid) {
     return (
       <Card className="p-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-extrabold">Attendance</h2>
+          <h2 className="font-extrabold">Attendance{reg.from_today ? " · taken earlier today" : ""}</h2>
           <button className="text-xs font-semibold text-ink-2" onClick={() => { setAbsent(new Set(reg.students.filter((s) => s.status === "absent").map((s) => s.id))); setGrid(true); }}>Edit</button>
         </div>
         <div className="mt-2 text-2xl font-extrabold">{reg.present_count}<span className="text-base font-semibold text-ink-soft">/{reg.total} present</span></div>
@@ -279,11 +285,11 @@ function Attendance({ lectureId }: { lectureId: string }) {
 
   return (
     <Card className="p-4">
-      <h2 className="font-extrabold">Attendance by voice</h2>
-      <p className="mb-3 text-sm text-ink-soft">Say "All present except Ravi and Meena".</p>
-      {!parsed && !grid && (
-        <div className="flex items-center gap-4">
-          <VoiceButton size="md" maxMs={20000} lang="en" busy={busy} onAudio={onAudio} fixture="attendance" label="Hold and say who's absent" onText={(t) => onAudio(null, undefined, t)} />
+      <h2 className="font-extrabold">Who's absent?</h2>
+      <p className="mb-3 text-sm text-ink-soft">Tap the names of absent students, or hold the mic and read them out. Everyone else is present.</p>
+      {!parsed && (
+        <div className="mb-3 flex items-center gap-4">
+          <VoiceButton size="md" maxMs={20000} lang="en" busy={busy} onAudio={onAudio} fixture="attendance" label="Hold and read the absent names" onText={(t) => onAudio(null, undefined, t)} />
         </div>
       )}
       {err && <ErrorNote>{err}</ErrorNote>}
@@ -304,17 +310,17 @@ function Attendance({ lectureId }: { lectureId: string }) {
           {parsed.needs_confirm && <p className="mt-2 text-xs text-[#9a5b00]">Some names were unclear. Tap to fix, or use the grid.</p>}
           <div className="mt-3 flex gap-2">
             <Button onClick={() => confirm("voice")} busy={busy}><Check size={18} /> Confirm {parsed.total - absent.size} present</Button>
-            <Button variant="secondary" onClick={() => setGrid(true)}>Grid</Button>
+            <Button variant="secondary" onClick={() => { setParsed(null); setGrid(true); }}>Fix by tapping</Button>
           </div>
         </div>
       )}
-      {grid && reg && (
+      {reg && !parsed && (
         <div className="animate-rise">
           <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
             {reg.students.map((s) => (
               <button key={s.id} onClick={() => setAbsent((x) => { const n = new Set(x); n.has(s.id) ? n.delete(s.id) : n.add(s.id); return n; })}
-                className={cx("truncate rounded-lg px-2 py-2 text-xs font-semibold", absent.has(s.id) ? "bg-coral text-white" : "bg-leaf-soft text-leaf")}>
-                {s.first_name}
+                className={cx("truncate rounded-xl px-2 py-3 text-sm font-bold", absent.has(s.id) ? "bg-coral text-white" : "bg-leaf-soft text-leaf")}>
+                {absent.has(s.id) ? "✕ " : ""}{s.first_name}
               </button>
             ))}
           </div>

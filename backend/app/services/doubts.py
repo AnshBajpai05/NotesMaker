@@ -1,5 +1,9 @@
-"""Didn't Get It (spec §12, plan Phase 7): anonymous doubts pinned to the lecture moment ->
-live confusion map -> clusters -> each confused student's notes fix themselves on publish."""
+"""Doubts, asked at home on the notes / recording ("I didn't get this" on a note point).
+
+Students don't have phones in class, and a silent class proves nothing, so doubts are raised while
+revising. Each doubt is pinned to the point's moment in the lecture, answered at once in the student's
+language (a Revise box at that spot), and grouped for the teacher ("6 students: which side is the
+hypotenuse? at 12:05"). Anonymous to classmates; the teacher's view carries no names."""
 
 from __future__ import annotations
 
@@ -107,6 +111,37 @@ async def cluster(lecture_id: str) -> list[DoubtCluster]:
         view = confusion(session, session.get(Lecture, lecture_id))  # type: ignore[arg-type]
     sse.publish(lecture_channel(lecture_id), "clusters", view)
     return rows
+
+
+async def ask_at_home(session: Session, student: User, note: Note, lecture: Lecture, point_id: str | None,
+                      text: str, lang: str | None) -> dict[str, Any]:
+    """A doubt asked on the published notes: pin, answer, add a Revise box, re-cluster for the teacher."""
+    from app.services.common import find_point, iter_points
+    from app.services.search import assistant
+
+    point = find_point(note.content, point_id) or next(iter_points(note.content), None)
+    offset_ms = int((point or {}).get("source_start_ms") or 0)
+    question = text.strip() or "I didn't get this part"
+    d = Doubt(lecture_id=lecture.id, student_id=student.id, offset_ms=offset_ms, text=question, lang=lang,
+              note_id=note.id, point_id=point["id"] if point else None)
+    session.add(d)
+    session.commit()
+    context = ""
+    if point:
+        context = (point.get("text") or {}).get(student.lang) or (point.get("text") or {}).get("en", "")
+    answer = await assistant(session, student, f"{question}\n(About this part of the notes: {context})" if context else question)
+    concept = None
+    keys = (point or {}).get("concept_keys") or []
+    if keys:
+        concept = next((c for c in chapter_concepts(session, lecture.chapter_id) if c.key in keys), None)
+    item = add_revise(session, student, concept=concept, source="doubt", source_id=d.id, text=answer["answer"],
+                      note=note, point_id=d.point_id)
+    session.commit()
+    _dirty.add(lecture.id)
+    spawn(cluster(lecture.id), name=f"doubt-cluster-{lecture.id}")
+    sse.publish(lecture_channel(lecture.id), "doubt", {"offset_ms": offset_ms, "text": question})
+    return {"id": d.id, "offset_ms": offset_ms, "point_id": d.point_id, "answer": answer["answer"],
+            "steps": answer.get("steps", []), "revise_id": item.id}
 
 
 def confusion(session: Session, lecture: Lecture) -> dict[str, Any]:

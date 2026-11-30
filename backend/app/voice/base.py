@@ -4,13 +4,12 @@ from typing import Any, Protocol
 
 import httpx
 
+# ISO 639-1 <-> names, used to normalise provider language outputs.
+from app import langs as _langs  # noqa: E402
 from app.voice.types import ProviderResult, TranscribeExtra
 
-# ISO 639-1 <-> names, used to normalise provider language outputs.
-LANG_NAMES = {
-    "en": "english", "ta": "tamil", "hi": "hindi", "te": "telugu", "kn": "kannada", "ml": "malayalam",
-    "bn": "bengali", "mr": "marathi", "gu": "gujarati", "pa": "punjabi", "or": "odia", "ur": "urdu",
-}
+LANG_NAMES = {lang.code: lang.name_en.split(" ")[0].lower() for lang in _langs.LANGS}
+LANG_NAMES["or"] = "odia"
 NAME_TO_CODE = {v: k for k, v in LANG_NAMES.items()}
 
 
@@ -21,7 +20,7 @@ def normalize_lang(value: str | None) -> str | None:
     if v in NAME_TO_CODE:
         return NAME_TO_CODE[v]
     v = v.split("-")[0].split("_")[0]
-    if v == "od":
+    if v in ("od", "ori"):
         return "or"
     return v or None
 

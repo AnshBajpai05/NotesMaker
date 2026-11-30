@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { Sparkle, X } from "../../components/icons";
 import { PageTitle, Shell } from "../../components/Shell";
-import { Button, Card, cx, SectionTitle, Spinner } from "../../components/ui";
-import { get, post } from "../../lib/api";
-import { pick } from "../../lib/i18n";
+import { Button, Card, cx, Empty, SectionTitle, Spinner } from "../../components/ui";
+import { authQuery, get, post } from "../../lib/api";
+import { mmss, pick } from "../../lib/i18n";
 import { useMe } from "../../lib/me";
 import { useSSE } from "../../lib/sse";
-import type { ML } from "../../lib/types";
+import type { Confusion, ML } from "../../lib/types";
 
 type Stat = { concept_id: string; key: string; name: ML; hits: number; misses: number; unknown: number; total: number; mastery_pct: number | null; headline: ML | null };
 type Dash = {
@@ -113,12 +113,53 @@ export function DashboardView({ sectionId, embedded }: { sectionId: string; embe
   );
 }
 
+type HomeDoubts = { lecture_id: string; note_id: string | null; section: string; subject: string; title: ML | null; started_at: string;
+  total: number; clusters: Confusion["clusters"]; recent: Confusion["recent"] }[];
+
+/** Doubts students asked at home ("I didn't get this" on the notes), grouped by moment. No names. */
+function HomeDoubtsView() {
+  const [rows, setRows] = useState<HomeDoubts | null>(null);
+  useEffect(() => void get<HomeDoubts>("/api/teacher/doubts").then(setRows).catch(() => setRows([])), []);
+  async function play(lectureId: string, ms: number) {
+    const m = await get<{ available: boolean; url?: string; start_s?: number }>(`/api/lectures/${lectureId}/moment?ms=${ms}`);
+    if (m.available && m.url) void new Audio(`${m.url}?${authQuery()}#t=${Math.floor(m.start_s ?? 0)}`).play().catch(() => {});
+  }
+  if (!rows) return <div className="grid place-items-center py-8"><Spinner /></div>;
+  if (rows.length === 0) return <Empty>No doubts yet. Students ask them at home by tapping "I didn't get this" on the notes.</Empty>;
+  return (
+    <div className="space-y-3">
+      {rows.map((r) => (
+        <Card key={r.lecture_id} className="p-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div className="font-extrabold">Class {r.section} · {r.title ? pick(r.title, "en") : r.subject}</div>
+            <div className="text-xs text-ink-soft">{new Date(r.started_at).toLocaleDateString()} · {r.total} doubt{r.total === 1 ? "" : "s"}</div>
+          </div>
+          <div className="mt-3 space-y-2">
+            {(r.clusters.length ? r.clusters : r.recent.map((d, i) => ({ id: String(i), start_ms: d.offset_ms, count: 1, label: { en: d.text } as ML, simpler_explanation: {} as ML }))).map((c) => (
+              <div key={c.id} className="flex items-start gap-3 rounded-xl bg-paper p-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-coral text-lg font-extrabold text-white">{c.count}</span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[15px] font-bold">{pick(c.label, "en")}</div>
+                  {pick(c.simpler_explanation, "en") && <div className="mt-1 text-xs text-ink-soft">Answer they got: {pick(c.simpler_explanation, "en")}</div>}
+                </div>
+                <Button size="sm" variant="secondary" onClick={() => play(r.lecture_id, c.start_ms)}>▶ {mmss(c.start_ms)}</Button>
+              </div>
+            ))}
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
 export default function Dashboard() {
   const { me } = useMe();
   return (
     <Shell wide>
-      <PageTitle title="Understanding" sub={`Class ${me?.section?.name} · from explain-backs, quizzes, doubts and Teach Amma. Not marks: concepts.`} />
-      {me?.section && <DashboardView sectionId={me.section.id} />}
+      <PageTitle title="Doubts & understanding" sub={`Class ${me?.section?.name ?? ""} · doubts asked at home, then concepts from quizzes and explain-backs. Not marks: concepts.`} />
+      <SectionTitle>Doubts from home</SectionTitle>
+      <HomeDoubtsView />
+      {me?.section && <><SectionTitle>Understanding by concept</SectionTitle><DashboardView sectionId={me.section.id} /></>}
     </Shell>
   );
 }

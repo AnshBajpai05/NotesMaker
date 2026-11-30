@@ -3,7 +3,9 @@ fixed product copy that wraps it (absence alerts, delivery titles, grading feedb
 
 from __future__ import annotations
 
-LANG_NAMES = {"en": "English", "ta": "தமிழ்", "hi": "हिन्दी", "te": "తెలుగు", "kn": "ಕನ್ನಡ", "ml": "മലയാളം"}
+from app import langs as _langs  # noqa: E402
+
+LANG_NAMES = {lang.code: lang.name_native for lang in _langs.LANGS}
 
 T: dict[str, dict[str, str]] = {
     "absence_alert": {

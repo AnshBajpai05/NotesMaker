@@ -113,7 +113,7 @@ export function VoiceButton({ maxMs, lang, onAudio, busy, label, hint, fixture, 
               strokeDasharray={circ} strokeDashoffset={circ * (1 - frac)} />
           )}
         </svg>
-        <button
+        <button data-hold
           type="button"
           onPointerDown={onDown}
           onPointerUp={onUp}

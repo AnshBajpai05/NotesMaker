@@ -10,13 +10,55 @@ export type MicHandle = {
  * Tries an AudioContext at 16 kHz first (Chrome resamples the mic for us); falls back to the
  * device rate plus our own resampler. Uses an AudioWorklet, or ScriptProcessor on old browsers.
  */
-export async function openMic(onPcm: (pcm: Int16Array) => void, opts: { noiseSuppression?: boolean } = {}): Promise<MicHandle> {
+const MIC_KEY = "nm_mic_device";
+
+/** The teacher's chosen microphone (clip-on / Bluetooth / built-in), remembered on this device. */
+export function savedMicId(): string | null {
+  try {
+    return localStorage.getItem(MIC_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function saveMicId(id: string | null) {
+  try {
+    if (id) localStorage.setItem(MIC_KEY, id);
+    else localStorage.removeItem(MIC_KEY);
+  } catch {
+    /* storage blocked */
+  }
+}
+
+/** Audio inputs on this device. Labels only appear after mic permission was granted once. */
+export async function listMics(): Promise<MediaDeviceInfo[]> {
+  if (!navigator.mediaDevices?.enumerateDevices) return [];
+  const all = await navigator.mediaDevices.enumerateDevices();
+  return all.filter((d) => d.kind === "audioinput");
+}
+
+/** Prefer an external mic (wired clip-on, USB, Bluetooth) when one is plugged in and none was chosen. */
+export async function preferredMicId(): Promise<string | null> {
+  const saved = savedMicId();
+  const mics = await listMics().catch(() => []);
+  if (saved && mics.some((m) => m.deviceId === saved)) return saved;
+  const external = mics.find((m) => /headset|usb|bluetooth|wired|lav|clip|external|earphone|neckband|bt/i.test(m.label) && m.deviceId !== "default");
+  return external?.deviceId ?? null;
+}
+
+export async function openMic(onPcm: (pcm: Int16Array) => void, opts: { noiseSuppression?: boolean; deviceId?: string | null } = {}): Promise<MicHandle> {
   if (!navigator.mediaDevices?.getUserMedia) {
     throw new Error("This browser can't record audio. Open NotesMate in Chrome over https.");
   }
-  const stream = await navigator.mediaDevices.getUserMedia({
-    audio: { channelCount: 1, echoCancellation: false, noiseSuppression: opts.noiseSuppression ?? true, autoGainControl: true },
-  });
+  const deviceId = opts.deviceId === undefined ? await preferredMicId() : opts.deviceId;
+  const base = { channelCount: 1, echoCancellation: false, noiseSuppression: opts.noiseSuppression ?? true, autoGainControl: true };
+  let stream: MediaStream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: deviceId ? { ...base, deviceId: { exact: deviceId } } : base });
+  } catch (e) {
+    if (!deviceId) throw e;
+    stream = await navigator.mediaDevices.getUserMedia({ audio: base }); // chosen mic unplugged: use the default
+  }
   let ctx: AudioContext;
   let source: MediaStreamAudioSourceNode;
   try {

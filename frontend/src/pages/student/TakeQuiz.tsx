@@ -29,7 +29,7 @@ export default function TakeQuiz() {
 
   function readAloud(text: string) {
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = SPEECH_LANG[lang] ?? "en-IN";
+    if (SPEECH_LANG[lang]) u.lang = SPEECH_LANG[lang];
     speechSynthesis.cancel();
     speechSynthesis.speak(u);
   }

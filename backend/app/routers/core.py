@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from sqlmodel import Session, select
 
-from app import sse
+from app import langs, sse
 from app.auth import current_user
 from app.config import get_settings
 from app.db import get_session, iso, utcnow
@@ -28,11 +28,22 @@ async def server_time() -> dict:
 
 
 @router.get("/api/config")
-async def config() -> dict:
+async def config(session: Session = Depends(get_session)) -> dict:
     s = get_settings()
-    return {"demo_mode": s.demo_mode, "stt_chain": active_chain_summary(), "llm_provider": active_provider(),
+    chains = active_chain_summary()
+    school = session.exec(select(School)).first()
+    return {"demo_mode": s.demo_mode, "stt_chain": chains, "llm_provider": active_provider(),
             "tts_chain": tts_chain(), "wispr_configured": bool(s.wispr_api_key),
-            "audio_retention_hours": s.audio_retention_hours}
+            "stt_active": (chains.get("en") or ["mock"])[0],
+            "audio_retention_hours": s.audio_retention_hours,
+            "lecture_audio_retention_days": s.lecture_audio_retention_days,
+            "school_name": school.name if school else None}
+
+
+@router.get("/api/langs")
+async def list_langs() -> list[dict]:
+    """The language registry (22 scheduled Indian languages + English), for pickers and fonts."""
+    return langs.as_dicts()
 
 
 PERSONA_ORDER = ["teacher", "kavya", "arjun", "arjun_father", "kavya_mother", "principal", "rahul_mother"]
@@ -66,6 +77,8 @@ async def me(user: User = Depends(current_user), session: Session = Depends(get_
             live = {"id": lec.id, "started_at": iso(lec.started_at), "chapter_id": lec.chapter_id}
     return {"id": user.id, "role": user.role, "first_name": user.first_name, "last_name": user.last_name,
             "lang": user.lang, "relation": user.relation, "persona": user.persona, "names": user.names or {},
+            "is_admin": user.role == "principal" or bool(getattr(user, "is_admin", False)),
+            "children": _children(session, user),
             "consent": user.consent_at is not None if user.role == "student" else None,
             "section": {"id": section.id, "name": section.name, "grade": section.grade,
                         "lecture_langs": section.lecture_langs} if section else None,
@@ -75,16 +88,56 @@ async def me(user: User = Depends(current_user), session: Session = Depends(get_
             "live_lecture": live}
 
 
+def _children(session: Session, user: User) -> list[dict]:
+    """A family phone can have several children (one parent row per child, same phone)."""
+    if user.role != "parent" or not user.phone:
+        return []
+    out = []
+    for p in session.exec(select(User).where(User.role == "parent", User.phone == user.phone)):
+        child = session.get(User, p.child_id) if p.child_id else None
+        if child:
+            sec = session.get(Section, child.section_id) if child.section_id else None
+            out.append({"id": child.id, "first_name": child.first_name, "parent_id": p.id,
+                        "section": sec.name if sec else None})
+    return out
+
+
 @router.patch("/api/me")
 async def update_me(body: dict, user: User = Depends(current_user), session: Session = Depends(get_session)) -> dict:
     lang = body.get("lang")
     if lang:
-        if lang not in ("en", "ta", "hi", "te", "kn", "ml"):
+        if not langs.is_supported(lang):
             raise HTTPException(400, "Unsupported language")
         user.lang = lang
         session.add(user)
+        # One family, one language by default: the child follows the parent unless set separately.
+        if user.role == "parent" and user.child_id and not body.get("keep_child_lang"):
+            child = session.get(User, user.child_id)
+            if child:
+                child.lang = lang
+                session.add(child)
         session.commit()
     return {"lang": user.lang}
+
+
+@router.patch("/api/sections/{section_id}/langs")
+async def set_section_langs(section_id: str, body: dict, user: User = Depends(current_user),
+                            session: Session = Depends(get_session)) -> dict:
+    """Teacher sets the class teaching language (+ English for bilingual notes)."""
+    from app.auth import teaches_section
+
+    if user.role not in ("teacher", "principal") or (user.role == "teacher" and not teaches_section(session, user, section_id)):
+        raise HTTPException(403, "Only the class's teachers can change this")
+    section = session.get(Section, section_id)
+    if not section:
+        raise HTTPException(404, "Section not found")
+    codes = [c for c in body.get("lecture_langs", []) if langs.is_supported(c)]
+    if not codes:
+        raise HTTPException(400, "Pick at least one supported language")
+    section.lecture_langs = list(dict.fromkeys(codes))
+    session.add(section)
+    session.commit()
+    return {"lecture_langs": section.lecture_langs}
 
 
 @router.get("/api/sections/{section_id}")
@@ -123,7 +176,7 @@ async def tts(body: dict, user: User = Depends(current_user)) -> dict:
     text = str(body.get("text") or "")[:1500]
     lang = str(body.get("lang") or user.lang or "en")
     res = await synthesize(text, lang)
-    return {"url": res.url, "provider": res.provider}
+    return {"url": res.url, "provider": res.provider, "voice_lang": res.voice_lang}
 
 
 @router.get("/api/stream")
@@ -132,7 +185,7 @@ async def stream(request: Request, channels: str = Query(...), user: User = Depe
     allowed = []
     for ch in [c for c in channels.split(",") if c]:
         kind, _, cid = ch.partition(":")
-        if kind == "user" and cid != user.id:
+        if kind == "user" and cid != user.id and not (user.role == "parent" and cid == user.child_id):
             continue
         if kind == "lecture":
             lec = session.get(Lecture, cid)

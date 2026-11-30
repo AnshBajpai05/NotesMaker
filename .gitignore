@@ -20,6 +20,7 @@ backend/data/
 node_modules/
 frontend/dist/
 frontend/dev-dist/
+*.tsbuildinfo
 
 # editors / OS
 .vscode/

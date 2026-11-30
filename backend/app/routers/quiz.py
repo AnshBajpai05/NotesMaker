@@ -50,6 +50,10 @@ async def homework_by_voice(section_id: str = Form(...), utterance_id: str | Non
 
 @router.get("/quizzes/{quiz_id}")
 async def get_quiz(quiz_id: str, user: User = Depends(current_user), session: Session = Depends(get_session)) -> dict:
+    if user.role == "parent":
+        from app.auth import as_student
+
+        user = as_student(session, user)  # the child takes the quiz on the family phone
     q = get_or_404(session, Quiz, quiz_id)
     return quiz.quiz_view(session, q, user)
 
@@ -69,7 +73,9 @@ class Attempt(BaseModel):
 
 @router.post("/quizzes/{quiz_id}/attempts")
 async def attempt(quiz_id: str, body: Attempt, user: User = Depends(current_user), session: Session = Depends(get_session)) -> dict:
-    require_role(user, "student")
+    from app.auth import as_student
+
+    user = as_student(session, user)
     q = get_or_404(session, Quiz, quiz_id)
     return quiz.submit_attempt(session, user, q, body.answers)
 

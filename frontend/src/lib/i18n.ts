@@ -1,7 +1,27 @@
+import { browserVoiceTag, LANGS } from "./langs";
+import { UI_MORE } from "./locales";
 import type { ML } from "./types";
 
-export const LANG_LABEL: Record<string, string> = { en: "English", ta: "தமிழ்", hi: "हिन्दी", te: "తెలుగు", kn: "ಕನ್ನಡ", ml: "മലയാളം" };
-export const SPEECH_LANG: Record<string, string> = { en: "en-IN", ta: "ta-IN", hi: "hi-IN", te: "te-IN", kn: "kn-IN", ml: "ml-IN" };
+/** Native names for all 23 languages (22 scheduled Indian languages + English), from the registry. */
+export const LANG_LABEL: Record<string, string> = Object.fromEntries(LANGS.map((l) => [l.code, l.native]));
+/** Phone-voice tag per language, following the registry's fallbacks; never an English voice for Indian text. */
+export const SPEECH_LANG: Record<string, string> = Object.fromEntries(
+  LANGS.map((l) => [l.code, browserVoiceTag(l.code)]).filter((x): x is [string, string] => !!x[1]),
+);
+
+/** Speak text with the phone's own voice in the right language (used when no server voice exists). */
+export function speakWithPhone(text: string, lang: string) {
+  if (!window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(text);
+  const tag = SPEECH_LANG[lang];
+  if (tag) {
+    u.lang = tag;
+    const v = window.speechSynthesis.getVoices().find((x) => x.lang.toLowerCase().replace("_", "-").startsWith(tag.toLowerCase().slice(0, 2)));
+    if (v) u.voice = v;
+  }
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+}
 
 export function pick(ml: ML | null | undefined, lang: string, fallback = "en"): string {
   if (!ml) return "";
@@ -48,7 +68,7 @@ const UI: Record<string, ML> = {
 };
 
 export function ui(key: keyof typeof UI | string, lang: string): string {
-  return pick(UI[key], lang);
+  return pick({ ...UI_MORE[key], ...UI[key] }, lang);
 }
 
 export function mmss(ms: number | null | undefined): string {

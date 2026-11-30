@@ -182,3 +182,53 @@ Headless Edge with `--use-file-for-fake-audio-capture=lecture_pythagoras.wav` us
 logs in → presses ON → takes voice attendance → about 75 s of class audio → Sarvam transcripts appear live (0.4–0.8 s
 each) with a Gemini outline → End → notes auto-published. Kavya then logs in with the OTP and sees "Notes ready" on
 P4, and Arjun's father sees "Arjun missed class today. The notes are already here." with the Tamil voice note.
+
+---
+
+### D27 · Three roles: teacher, principal (= teacher + admin), family
+**Context:** team review (30 Nov): four profile types plus a "who's using?" picker is too much for
+low-literacy families, and children in our target schools don't have their own phone.
+**Decision:** family login (parent phone + OTP) goes straight into the family app; the child uses the same
+phone and login. Student rows stay as data; `auth.as_student()` records child actions (explain-back, quiz,
+doubts, Revise boxes) for the parent's child. A family with two children switches with one tap
+(`/api/auth/switch-child`, one parent row per child, same phone). The principal uses the teacher app plus a
+School tab; `require_role` treats a principal as a teacher and a teacher with `is_admin` as a principal.
+Family sessions last 90 days.
+
+### D28 · Attendance once a day, everyone present by default
+**Decision:** absentees are tapped (or read out by voice) once per section per day; later periods reuse it
+(`attendance.day_rows`, `catchup.absent_ids`). No per-period register on the teacher's screen.
+
+### D29 · Doubts move from the live class to home
+**Context:** students don't have phones in class, and a silent class says nothing about doubts.
+**Decision:** removed the live "Didn't Get It" screen and the live confusion map. Each note point has
+"I didn't get this" (tap, or hold and say it) → `POST /api/notes/{id}/doubts` pins it to that point's moment,
+answers at once in the child's language as a Revise box, and re-clusters for the teacher
+(`GET /api/teacher/doubts`, anonymous). The legacy in-class endpoint stays for old clients and tests.
+
+### D30 · Keep the teacher's lecture (compressed) for "Play this part"
+**Decision:** after a segment is transcribed, a 20 kbps mono Opus copy is kept for
+`LECTURE_AUDIO_RETENTION_DAYS` (default 30); the raw WAV is still deleted when `AUDIO_RETENTION_HOURS=0`,
+and students' and parents' voices are never kept. `GET /api/lectures/{id}/moment?ms=` finds the segment.
+
+### D31 · One language registry: 22 scheduled Indian languages + English
+**Decision:** `backend/app/langs.py` is the only place languages are listed (generated into
+`frontend/src/lib/langs.ts` by `scripts/gen_langs_ts.py`). It drives STT routing, TTS voices, pickers and
+validation. Wispr is first only for languages its help docs confirm (en, hi/Hinglish, ta, bn, ur), with at
+most one "must select" language per request; Sarvam `saaras:v4` is first for everything else; Groq only for
+languages Whisper knows. TTS follows `tts_fallback` links (e.g. Konkani → Marathi voice) and never reads
+Indian text with an English voice; with no server voice, the phone's own voice in the right language.
+Notes are written in the class languages + English at the bell and translated into any other family
+language the first time it's opened (`notes.ensure_language`, cached on the note; needs a real LLM).
+UI copy for the family app is drafted in 14 languages (`frontend/src/lib/locales.ts`); others fall back to
+English text. **To check before a pilot:** native-speaker review of the copy; run `wispr_smoke.py` when a key
+arrives and update `wispr` per language; verify Edge voices with `edge-tts --list-voices`.
+
+### D32 · Mic setup instead of holding the phone
+**Decision:** a one-time "How will you record?" screen (clip-on mic recommended, Bluetooth, smart board,
+phone on table), a remembered mic choice that prefers a plugged-in mic, a 5-second mic check, and a calm
+"we can barely hear you" banner after 20 s of low level while recording.
+
+### D33 · Wispr API skipped for the hackathon submission
+No API key was granted in time. The Wispr adapter and its tests stay; the live demo runs on Sarvam. The README
+says so plainly. The app itself was built by voice with Wispr Flow.

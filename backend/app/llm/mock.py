@@ -474,7 +474,13 @@ def weekly_parent_update(p: dict[str, Any], langs: list[str]) -> dict[str, Any]:
                         langs)}
 
 
+def translate_note(p: dict[str, Any], langs: list[str]) -> dict[str, Any]:
+    """Offline: no translator. Keep the English (the UI labels it), so nothing breaks without keys."""
+    return {"items": [{"key": i["key"], "text": i["text"]} for i in p.get("items", [])]}
+
+
 HANDLERS = {
+    "translate_note": translate_note,
     "structure_notes": structure_notes,
     "rolling_outline": rolling_outline,
     "grade_explanation": grade_explanation,
