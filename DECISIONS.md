@@ -263,5 +263,5 @@ our own resampler (checked with an iPhone user agent: the clip is heard, not fla
 into the hosting dashboard kept its trailing newline, so every Groq call failed with "Illegal header value". Settings
 now strip every `*_api_key`. (3) That error text echoed the Authorization header into `LlmLog`, which `/dev/voice`
 shows to staff. `config.redact()` now removes configured key values and key-shaped strings wherever provider errors
-are stored or shown (LLM log, STT attempts, segment and lecture errors, the debug endpoint). The exposed Groq key is
-being rotated.
+are stored or shown (LLM log, STT attempts, segment and lecture errors, the debug endpoint). The team kept the
+Groq key (the old log rows were wiped by the redeploy, which starts a fresh database).
