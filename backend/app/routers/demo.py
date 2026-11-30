@@ -56,6 +56,33 @@ async def reset() -> dict:
     return summary
 
 
+class Clock(BaseModel):
+    end_in_s: float = 300
+
+
+@router.post("/clock")
+async def demo_clock(body: Clock, session: Session = Depends(get_session)) -> dict:
+    """Shift today's bell schedule so 8B's live period (P4) ends `end_in_s` seconds from now (whole minutes)."""
+    _require_demo()
+    import math
+
+    from app.models import School
+    from app.school import BELL, now_school
+
+    school = session.exec(select(School)).first()
+    now = now_school()
+    h, m = (int(x) for x in next(e for p, _s, e in BELL if p == 4).split(":"))
+    base_end = now.replace(hour=h, minute=m, second=0, microsecond=0)
+    school.demo_shift_min = math.ceil(((now - base_end).total_seconds() + body.end_in_s) / 60)
+    session.add(school)
+    session.commit()
+    from datetime import timedelta
+
+    end = base_end + timedelta(minutes=school.demo_shift_min)
+    return {"demo_shift_min": school.demo_shift_min, "p4_ends_at": end.strftime("%H:%M:%S"),
+            "seconds_left": round((end - now).total_seconds())}
+
+
 @router.get("/state")
 async def state(session: Session = Depends(get_session)) -> dict:
     _require_demo()

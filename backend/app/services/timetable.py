@@ -10,7 +10,7 @@ from sqlmodel import Session, select
 from app.config import get_settings
 from app.db import aware, iso, utcnow
 from app.models import Lecture, Note, School, Section, TimetableSlot, User
-from app.school import DAYS, SUBJECTS, at, hhmm, school_date, school_weekday
+from app.school import DAYS, SUBJECTS, at, school_date, school_weekday
 
 
 def _shift(session: Session, section_id: str) -> int:
@@ -35,7 +35,8 @@ def slot_dict(session: Session, slot: TimetableSlot, d: date | None = None, *, w
     sec = session.get(Section, slot.section_id)
     out: dict[str, Any] = {
         "id": slot.id, "period": slot.period, "subject": slot.subject, "subject_name": SUBJECTS.get(slot.subject, {}),
-        "color": SUBJECTS.get(slot.subject, {}).get("color"), "start": hhmm(start), "end": hhmm(end),
+        # printed times stay the school's own; the demo clock only moves when the bell actually rings
+        "color": SUBJECTS.get(slot.subject, {}).get("color"), "start": slot.start, "end": slot.end,
         "start_at": iso(start), "end_at": iso(end), "section_id": slot.section_id, "section": sec.name if sec else None,
         "teacher": f"{teacher.first_name} {teacher.last_name}" if teacher else None,
         "state": "live" if start <= now < end else "done" if now >= end else "upcoming",

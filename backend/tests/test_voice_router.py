@@ -105,6 +105,29 @@ async def test_all_fail_raises_and_logs(providers):
         assert last.provider is None and last.error
 
 
+def quiet_wav(seconds: float = 30.0) -> bytes:
+    """Room hiss with no speech: the kind of gap where real STT models make up a sentence."""
+    rng = np.random.default_rng(7)
+    return audio.build_wav((rng.normal(0, 0.002, int(seconds * 16000)) * 32767).astype(np.int16))
+
+
+async def test_silent_lecture_part_skips_providers(providers):
+    s = Fake("sarvam", [ProviderResult("தெரியாத பக்கத்தைக் கண்டறிதும்", "ta", "sv-x")])
+    providers(sarvam=s)
+    tr = await router.transcribe(quiet_wav(), Purpose.LECTURE_SEGMENT, SPEAKER)
+    assert tr.text == "" and tr.provider == "silence" and s.calls == []
+    with new_session() as session:
+        assert session.get(VoiceLog, tr.voice_log_id).attempts[0]["provider"] == "silence"
+
+
+async def test_silent_doubt_asks_to_retry(providers):
+    s = Fake("sarvam", [ProviderResult("made up words", "ta", "sv-y")])
+    providers(sarvam=s)
+    with pytest.raises(SttError) as e:
+        await router.transcribe(quiet_wav(4), Purpose.DOUBT, SPEAKER)
+    assert s.calls == [] and "speak" in e.value.user_message
+
+
 async def test_too_long_is_rejected(providers):
     providers(wispr=Fake("wispr", [ProviderResult("x", "en")]))
     with pytest.raises(SttError):

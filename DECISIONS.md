@@ -232,3 +232,9 @@ phone on table), a remembered mic choice that prefers a plugged-in mic, a 5-seco
 ### D33 · Wispr API skipped for the hackathon submission
 No API key was granted in time. The Wispr adapter and its tests stay; the live demo runs on Sarvam. The README
 says so plainly. The app itself was built by voice with Wispr Flow.
+
+### D34 · Timetables show the school's printed period times, even with the demo clock
+The demo clock moves the bell so a period can start "now", but cards used to show the shifted times (a Maths period
+at 11:15 read "19:30"). `slot_dict` now returns the timetable's own start/end; the countdown and auto-stop still use
+the shifted absolute times. Also brought over from main: the near-silence guard (D27 on main) and the demo-clock
+endpoint. Found while recording the demo film.

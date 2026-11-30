@@ -75,7 +75,8 @@ export default function LiveClass() {
   }, [segments.length]);
 
   const elapsedMs = rec.recording ? rec.elapsed : lecture ? now - new Date(lecture.started_at).getTime() : 0;
-  const sorted = useMemo(() => [...segments].sort((a, b) => a.seq - b.seq), [segments]);
+  // A part with no speech in it comes back done-but-empty (D27): don't show a blank row for it.
+  const sorted = useMemo(() => [...segments].filter((s) => s.status !== "done" || s.text).sort((a, b) => a.seq - b.seq), [segments]);
   const lastDone = [...sorted].reverse().find((s) => s.status === "done");
 
   async function endClass() {

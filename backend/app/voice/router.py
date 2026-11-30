@@ -52,6 +52,10 @@ PROVIDERS = {
 }
 REAL_ORDER = ["wispr", "sarvam", "groq"]
 LENGTH_TOLERANCE_MS = 2000
+# Near-silence guard (D27): real STT models invent text for pauses (Sarvam wrote whole Tamil phrases into
+# the quiet gap between attendance and the lesson), so audio this quiet never reaches a provider.
+SILENT_MIN_AUDIO_MS = 2000
+SILENT_MAX_VOICED_MS = 300
 
 _semaphore: asyncio.Semaphore | None = None
 _sem_loop: asyncio.AbstractEventLoop | None = None
@@ -174,6 +178,9 @@ async def transcribe(wav_bytes: bytes, purpose: Purpose, speaker: User,
     else:
         chain = chain_for(language[0] if language else None)
 
+    if chain != ["mock"] and audio_ms >= SILENT_MIN_AUDIO_MS and voiced < SILENT_MAX_VOICED_MS:
+        return _silent(purpose, speaker, language, audio_ms, voiced, t0)
+
     attempts: list[dict] = []
     best: tuple[str, ProviderResult, str | None] | None = None
     chosen: tuple[str, ProviderResult] | None = None
@@ -251,6 +258,24 @@ async def transcribe(wav_bytes: bytes, purpose: Purpose, speaker: User,
         audio_ms=audio_ms, fallback_used=log_row.fallback_used, voice_log_id=log_row.id,
         quality_warning=quality_warning, language_requested=language,
     )
+
+
+def _silent(purpose: Purpose, speaker: User, language: list[str], audio_ms: int, voiced: int, t0: float) -> Transcript:
+    """No speech in this audio: log it, and return an empty lecture part (or a retry prompt for short clips)."""
+    roundtrip_ms = int((time.perf_counter() - t0) * 1000)
+    reason = f"no speech ({voiced} ms voiced in {audio_ms} ms)"
+    log_row = VoiceLog(purpose=purpose.value, user_id=speaker.id, provider="silence", lang_requested=language,
+                       audio_ms=audio_ms, roundtrip_ms=roundtrip_ms, fallback_used=False,
+                       attempts=[{"provider": "silence", "status": "skipped", "reason": reason}],
+                       error=None if purpose == Purpose.LECTURE_SEGMENT else reason)
+    with new_session() as session:
+        session.add(log_row)
+        session.commit()
+    if purpose != Purpose.LECTURE_SEGMENT:
+        raise SttError(reason, user_message="Didn't hear anything. Hold the button and speak.")
+    return Transcript(text="", detected_language=None, provider="silence", provider_request_id=None,
+                      provider_latency_ms=None, roundtrip_ms=roundtrip_ms, audio_ms=audio_ms, fallback_used=False,
+                      voice_log_id=log_row.id, language_requested=language)
 
 
 def silence_wav(ms: int = 1000) -> bytes:

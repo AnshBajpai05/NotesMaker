@@ -45,7 +45,7 @@ async def build_draft(lecture_id: str) -> Note:
             "chapter": chapter_brief(chapter),
             "concepts": [concept_payload(c) for c in concepts],
             "segments": [{"id": _seg_id(s.seq), "start_ms": s.offset_ms, "end_ms": s.offset_ms + s.duration_ms,
-                          "text": s.text} for s in segs],
+                          "text": s.text} for s in segs if s.text],
             "transcript": transcript_lines(segs),
         }
     doc = await call_tool("structure_notes", payload, NotesDocOut, langs)
