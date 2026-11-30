@@ -251,5 +251,6 @@ Judges start the app with `docker compose up --build` (port 8000), with no `.env
 back to its mock and the demo school seeds itself. `.github/workflows/docker.yml` runs exactly that on each push and
 checks the page, a teacher login and a family login. The image now runs as any user (Hugging Face Spaces uses uid
 1000): `/data` is world-writable and uvicorn starts straight from the built virtualenv, so nothing needs `uv` at run
-time. The live link is a Docker Space built from the same commit. The mock attendance line now names Rahul
+time. The live link is a free Render web service built from the same commit
+(Hugging Face now needs PRO for Docker Spaces); a scheduled workflow pings it so it never sleeps during judging. The mock attendance line now names Rahul
 (the film's absent child) instead of Ravi, so the sick-day story also works offline; still four absent, 36 present.
