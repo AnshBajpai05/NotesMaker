@@ -167,9 +167,11 @@ cd backend && uv run pytest        # 68 tests: context recipes, audio, quality c
 
 ## Deploy (free)
 `Dockerfile` builds the PWA and serves it from FastAPI on port 8000 (runs as any user; all writes go to `/data`).
-On **Hugging Face Spaces**, create a Docker Space with `app_port: 8000` in its README front matter and push this
-repo; add keys as Space secrets. On **Render**, use the blueprint in `render.yaml` (free web service) and add keys
-as secrets in the dashboard. The demo database seeds itself on boot.
+On **Render** (free web service, no card): open
+`https://render.com/deploy?repo=https://github.com/AnshBajpai05/NotesMaker`, which reads `render.yaml`; leave any
+key blank to keep its mock. Free instances sleep after 15 idle minutes, so `.github/workflows/keepalive.yml` pings
+`/healthz` every 10 minutes once the repo variable `LIVE_URL` is set. Any other Docker host works the same way
+(Hugging Face Docker Spaces need a PRO plan: `app_port: 8000`). The demo database seeds itself on boot.
 
 ## Repo map
 `IMPLEMENTATION_PLAN.md` (build plan + progress) · `DECISIONS.md` (every core decision and deviation) ·

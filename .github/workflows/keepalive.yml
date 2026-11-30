@@ -1,0 +1,15 @@
+# Free hosts put idle apps to sleep. Ping the live demo so judges never wait for a cold start.
+# Set the URL once:  gh variable set LIVE_URL --body https://<your-app>.onrender.com
+name: keep live demo awake
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    if: ${{ vars.LIVE_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: curl -fsS --retry 5 --retry-delay 20 --max-time 90 "${{ vars.LIVE_URL }}/healthz"
